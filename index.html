@@ -33,7 +33,6 @@
       overflow: hidden;
     }
 
-    /* Left Panel */
     .left-panel {
       background: #ffffff;
       border-right: 1px solid #e2e6ec;
@@ -157,7 +156,6 @@
       flex-shrink: 0;
     }
 
-    /* Right Panel */
     .right-panel {
       background: #f3f5f8;
       display: flex;
@@ -243,11 +241,11 @@
 
     .char-hair {
       position: absolute;
-      top: -20px;
+      top: -22px;
       left: 50%;
       transform: translateX(-50%);
-      width: 114px;
-      height: 72px;
+      width: 118px;
+      height: 74px;
       display: none;
       align-items: center;
       justify-content: center;
@@ -265,8 +263,8 @@
     }
 
     .char-head {
-      width: 72px;
-      height: 68px;
+      width: 68px;
+      height: 64px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -379,14 +377,14 @@
       }
 
       .char-head {
-        width: 60px;
-        height: 56px;
+        width: 58px;
+        height: 54px;
       }
 
       .char-hair {
-        width: 96px;
-        height: 60px;
-        top: -16px;
+        width: 98px;
+        height: 62px;
+        top: -18px;
       }
 
       .char-torso {
@@ -499,5 +497,133 @@
   var currentTab = 'Head';
   var rotation = 0;
 
-  function removeOuterBackgroundSmart(img, tolerance) {
-    if
+  // ลบพื้นหลังสีขาวรอบนอกเฉพาะขอบด้านนอกแบบ Flood Fill สำหรับผม ตัว และขา
+  function removeOuterWhiteBackground(img, tolerance) {
+    if (typeof tolerance !== 'number') tolerance = 35;
+    try {
+      var w = img.naturalWidth || 0;
+      var h = img.naturalHeight || 0;
+      if (!w || !h) return img.currentSrc || img.src;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      var imgData = ctx.getImageData(0, 0, w, h);
+      var d = imgData.data;
+
+      var corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+      var bgR = 255, bgG = 255, bgB = 255, maxSum = -1;
+      for (var i = 0; i < corners.length; i++) {
+        var idx = corners[i];
+        var r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (r + g + b > maxSum) {
+          maxSum = r + g + b;
+          bgR = r; bgG = g; bgB = b;
+        }
+      }
+
+      if (bgR < 190 || bgG < 190 || bgB < 190) {
+        return canvas.toDataURL('image/png');
+      }
+
+      var visited = new Uint8Array(w * h);
+      var queue = new Int32Array(w * h);
+      var head = 0, tail = 0;
+
+      function isBgPixel(pxIdx) {
+        var o = pxIdx * 4;
+        var pr = d[o], pg = d[o + 1], pb = d[o + 2];
+        var diff = Math.abs(pr - bgR) + Math.abs(pg - bgG) + Math.abs(pb - bgB);
+        return diff <= tolerance * 3 && pr > 190 && pg > 190 && pb > 190;
+      }
+
+      function pushIfBg(x, y) {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        var pIdx = y * w + x;
+        if (visited[pIdx]) return;
+        visited[pIdx] = 1;
+        if (isBgPixel(pIdx)) queue[tail++] = pIdx;
+      }
+
+      for (var x = 0; x < w; x++) {
+        pushIfBg(x, 0);
+        pushIfBg(x, h - 1);
+      }
+      for (var y = 0; y < h; y++) {
+        pushIfBg(0, y);
+        pushIfBg(w - 1, y);
+      }
+
+      while (head < tail) {
+        var curr = queue[head++];
+        d[curr * 4 + 3] = 0;
+        var cx = curr % w;
+        var cy = (curr - cx) / w;
+        pushIfBg(cx + 1, cy);
+        pushIfBg(cx - 1, cy);
+        pushIfBg(cx, cy + 1);
+        pushIfBg(cx, cy - 1);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return canvas.toDataURL('image/png');
+    } catch (e) {
+      return img.currentSrc || img.src;
+    }
+  }
+
+  function renderTabs() {
+    var tabsEl = document.getElementById('category-tabs');
+    if (!tabsEl) return;
+    tabsEl.innerHTML = '';
+
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      (function (cat) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-pill' + (cat === currentTab ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = function () {
+          currentTab = cat;
+          renderTabs();
+          renderGrid();
+        };
+        tabsEl.appendChild(btn);
+      })(CATEGORIES[i]);
+    }
+  }
+
+  function renderGrid() {
+    var gridEl = document.getElementById('parts-grid');
+    if (!gridEl) return;
+    gridEl.innerHTML = '';
+
+    var items = catalog[currentTab] || [];
+    var currentItem = selected[currentTab];
+
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var isSel = currentItem && currentItem.id === item.id;
+        var tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'part-tile' + (isSel ? ' selected' : '');
+        tile.title = item.name;
+
+        if (item.img) {
+          var imgEl = document.createElement('img');
+          imgEl.src = item.img;
+          imgEl.alt = item.name;
+          tile.appendChild(imgEl);
+        } else if (item.icon) {
+          var iconBox = document.createElement('div');
+          iconBox.className = 'part-fallback-box';
+          iconBox.style.background = '#e2e8f0';
+          iconBox.style.color = '#334155';
+          iconBox.textContent = item.icon;
+          tile.appendChild(iconBox);
+        } else {
+          var colorBox = document.createElement('div');
+          colorBox
