@@ -190,7 +190,7 @@
       'hair_only_45_set2.png', 'hair_only_46_set2.png'
     ];
     var colors = ['#1f2937', '#78350f', '#eab308', '#b45309', '#9ca3af', '#4b5563'];
-    var list = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', color: 'transparent' }];
+    var list = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: 'x', color: 'transparent' }];
     for (var i = 0; i < hairFiles.length; i++) {
       var num = i + 1;
       var setLabel = num <= 24 ? 'set1' : 'set2';
@@ -211,7 +211,7 @@
     Legs: buildLegs(),
     Hair: buildHair(),
     Headwear: [
-      { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
+      { id: 'hw0', name: 'None', color: 'transparent', icon: 'x' },
       { id: 'hw1', name: 'Red Cap', color: '#d01012' },
       { id: 'hw2', name: 'Wizard Hat', color: '#4a148c' },
       { id: 'hw3', name: 'Construction', color: '#ff8f00' }
@@ -362,4 +362,47 @@
       setSlotImg(torsoEl, selected.Torso, tFb);
     }
 
-    var legsEl = document.getElementBy
+    var legsEl = document.getElementById('view-legs');
+    if (legsEl && selected.Legs) {
+      var lBg = selected.Legs.color || '#4a5568';
+      var lFg = (lBg === '#e5e7eb' || lBg === '#eab308') ? '#1e293b' : '#ffffff';
+      var lFb = '<div style="width:76px;height:82px;border-radius:8px;background:' + lBg + ';color:' + lFg + ';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' + selected.Legs.name + '</div>';
+      setSlotImg(legsEl, selected.Legs, lFb);
+    }
+  }
+
+  function init() {
+    var statusEl = document.getElementById('sheet-status');
+    if (statusEl) statusEl.textContent = 'Head 56 · Torso 12 · Legs 12 · Hair 46';
+
+    var btnRotate = document.getElementById('btn-rotate');
+    if (btnRotate) {
+      btnRotate.onclick = function () {
+        rotation = rotation === 0 ? 180 : 0;
+        var stage = document.getElementById('minifig-stage');
+        if (stage) stage.style.transform = 'scaleX(' + (rotation === 180 ? -1 : 1) + ')';
+      };
+    }
+
+    var btnSave = document.getElementById('btn-save');
+    if (btnSave) {
+      btnSave.onclick = function () {
+        var lines = [];
+        for (var i = 0; i < CATEGORIES.length; i++) {
+          var k = CATEGORIES[i];
+          if (selected[k]) lines.push('- ' + k + ': ' + selected[k].name);
+        }
+        alert('บันทึกตัวละครสำเร็จ!\n\n' + lines.join('\n') + '\n\nราคา: ตัวละ ' + FIXED_PRICE);
+      };
+    }
+
+    renderTabs();
+    renderGrid();
+    updatePreview();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
