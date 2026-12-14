@@ -166,7 +166,7 @@
   <!-- Header -->
   <div class="header">
     <div class="price-display">รวม: <span id="total-price">159</span></div>
-    <button class="save-btn" onclick="saveMinifigure()">Save</button>
+    <button type="button" class="save-btn" onclick="saveMinifigure()">Save</button>
   </div>
 
   <!-- Preview Area -->
@@ -182,7 +182,7 @@
       </div>
       <div class="part-legs" id="view-legs"></div>
     </div>
-    <button class="rotate-btn" onclick="rotateFigure()">↻ Rotate</button>
+    <button type="button" class="rotate-btn" onclick="rotateFigure()">↻ Rotate</button>
   </div>
 
   <!-- Category Tabs -->
@@ -297,14 +297,22 @@
   let currentTab = 'Head';
   let rotation = 0;
 
+  function safeRun(fn) {
+    try {
+      fn();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
   function init() {
-    renderTabs();
-    renderGrid();
-    renderTorsoButtons(catalog.Torso);
-    renderHairButtons(catalog.Hair);
-    renderLegsButtons(catalog.Legs);
-    renderHeadButtons(catalog.Head);
-    updatePreview();
+    safeRun(renderTabs);
+    safeRun(renderGrid);
+    safeRun(() => renderTorsoButtons(catalog.Torso));
+    safeRun(() => renderHairButtons(catalog.Hair));
+    safeRun(() => renderLegsButtons(catalog.Legs));
+    safeRun(() => renderHeadButtons(catalog.Head));
+    safeRun(updatePreview);
   }
 
   function renderTabs() {
@@ -327,8 +335,9 @@
     const grid = document.getElementById('parts-grid');
     if (!grid) return;
     const items = catalog[currentTab] || [];
+    const curSel = selected[currentTab] || items[0];
     grid.innerHTML = items.map(item => {
-      const isSelected = selected[currentTab].id === item.id;
+      const isSelected = curSel && curSel.id === item.id;
       const swatchStyle = item.img
         ? 'background: transparent;'
         : (item.color ? `background-color: ${item.color}; border: 1px solid #ccc;` : 'background: #f0f0f0;');
@@ -356,10 +365,10 @@
 
   function syncQuickPickerActive() {
     const map = [
-      ['white-head-picker', selected.Head.id],
-      ['hair-picker', selected.Hair.id],
-      ['torso-picker', selected.Torso.id],
-      ['legs-picker', selected.Legs.id]
+      ['white-head-picker', selected.Head && selected.Head.id],
+      ['hair-picker', selected.Hair && selected.Hair.id],
+      ['torso-picker', selected.Torso && selected.Torso.id],
+      ['legs-picker', selected.Legs && selected.Legs.id]
     ];
     map.forEach(([elId, activeId]) => {
       const picker = document.getElementById(elId);
@@ -371,7 +380,10 @@
   }
 
   function updatePreview() {
-    document.getElementById('view-headwear').style.backgroundColor = selected.Headwear.color || 'transparent';
+    const hwEl = document.getElementById('view-headwear');
+    if (hwEl && selected.Headwear) {
+      hwEl.style.backgroundColor = selected.Headwear.color || 'transparent';
+    }
 
     const hairEl = document.getElementById('view-hair');
     if (hairEl) {
@@ -388,36 +400,38 @@
     }
 
     const headEl = document.getElementById('view-head');
-    if (selected.Head.img) {
-      headEl.style.backgroundColor = 'transparent';
-      headEl.style.boxShadow = 'none';
+    if (headEl && selected.Head) {
       headEl.style.width = '32px';
       headEl.style.height = '30px';
-      headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
-    } else {
-      headEl.style.backgroundColor = selected.Head.color || '#ffd500';
-      headEl.style.boxShadow = 'inset 0 -3px 0 rgba(0,0,0,0.1)';
-      headEl.style.width = '32px';
-      headEl.style.height = '30px';
-      headEl.textContent = selected.Head.text || '';
+      if (selected.Head.img) {
+        headEl.style.backgroundColor = 'transparent';
+        headEl.style.boxShadow = 'none';
+        headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
+      } else {
+        headEl.style.backgroundColor = selected.Head.color || '#ffd500';
+        headEl.style.boxShadow = 'inset 0 -3px 0 rgba(0,0,0,0.1)';
+        headEl.textContent = selected.Head.text || '';
+      }
     }
 
     const torsoEl = document.getElementById('view-torso');
-    if (selected.Torso && selected.Torso.img) {
-      torsoEl.style.backgroundColor = 'transparent';
-      torsoEl.style.width = '96px';
-      torsoEl.style.height = '58px';
-      torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
-    } else {
-      torsoEl.style.backgroundColor = selected.Torso.color || '#e5e5e5';
-      torsoEl.style.width = '52px';
-      torsoEl.style.height = '56px';
-      torsoEl.textContent = selected.Torso.text || '';
+    if (torsoEl && selected.Torso) {
+      if (selected.Torso.img) {
+        torsoEl.style.backgroundColor = 'transparent';
+        torsoEl.style.width = '96px';
+        torsoEl.style.height = '58px';
+        torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
+      } else {
+        torsoEl.style.backgroundColor = selected.Torso.color || '#e5e5e5';
+        torsoEl.style.width = '52px';
+        torsoEl.style.height = '56px';
+        torsoEl.textContent = selected.Torso.text || '';
+      }
     }
 
     const legsEl = document.getElementById('view-legs');
-    if (legsEl) {
-      if (selected.Legs && selected.Legs.img) {
+    if (legsEl && selected.Legs) {
+      if (selected.Legs.img) {
         legsEl.style.backgroundColor = 'transparent';
         legsEl.style.width = '58px';
         legsEl.style.height = '56px';
@@ -430,12 +444,14 @@
       }
     }
 
-    document.getElementById('total-price').textContent = String(FIXED_PRICE);
+    const priceEl = document.getElementById('total-price');
+    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
   }
 
   function rotateFigure() {
     rotation = rotation === 0 ? 180 : 0;
-    document.getElementById('minifig-stage').style.transform = `scaleX(${rotation === 180 ? -1 : 1})`;
+    const stage = document.getElementById('minifig-stage');
+    if (stage) stage.style.transform = `scaleX(${rotation === 180 ? -1 : 1})`;
   }
 
   function saveMinifigure() {
@@ -638,7 +654,8 @@
         if (onFail) onFail();
         return;
       }
-      const url = encodeURI(candidates[idx++]);
+      const rawName = candidates[idx++];
+      const url = encodeURI(rawName);
       const img = new Image();
       img.onload = () => {
         try {
@@ -674,7 +691,7 @@
         () => {
           done++;
           if (done === legsSources.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดขาแล้ว ${found.length} แบบ` : 'ใช้แบบเริ่มต้น';
+            statusEl.textContent = found.length > 0 ? `โหลดขาแล้ว ${found.length} แบบ` : 'พร้อมใช้งาน';
           }
         }
       );
@@ -701,7 +718,7 @@
         () => {
           done++;
           if (done === torsoSources.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดลำตัวแล้ว ${found.length} แบบ` : 'ใช้แบบเริ่มต้น';
+            statusEl.textContent = found.length > 0 ? `โหลดลำตัวแล้ว ${found.length} แบบ` : 'พร้อมใช้งาน';
           }
         }
       );
@@ -722,4 +739,99 @@
 
     entriesWithImg.forEach(entry => {
       tryLoadImageFromCandidates(
-        entry
+        entry.files,
+        cleanImg => {
+          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg });
+          done++;
+          catalog.Hair = [...baseHair, ...found];
+          renderHairButtons(catalog.Hair);
+          if (currentTab === 'Hair') renderGrid();
+          if (statusEl) statusEl.textContent = `โหลดแล้ว ${found.length}/${entriesWithImg.length} ทรง`;
+        },
+        () => {
+          done++;
+          if (done === entriesWithImg.length && statusEl) {
+            statusEl.textContent = found.length > 0 ? `โหลดแล้ว ${found.length} ทรง` : 'พร้อมใช้งาน';
+          }
+        }
+      );
+    });
+  }
+
+  function loadWhiteHeadsFromSheet() {
+    const statusEl = document.getElementById('head-sheet-status');
+    const sheet = new Image();
+    sheet.src = 'heads_all.png';
+
+    sheet.onload = () => {
+      try {
+        const rows = 7;
+        const cols = 8;
+        const startX = sheet.naturalWidth * 0.045;
+        const startY = sheet.naturalHeight * 0.085;
+        const gridW  = sheet.naturalWidth * 0.91;
+        const gridH  = sheet.naturalHeight * 0.83;
+        const cellW = gridW / cols;
+        const cellH = gridH / rows;
+        const loadedHeads = [];
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const canvas = document.createElement('canvas');
+            const padX = cellW * 0.06;
+            const padY = cellH * 0.03;
+            const cropX = startX + c * cellW + padX;
+            const cropY = startY + r * cellH + padY;
+            const cropW = Math.max(1, cellW - padX * 2);
+            const cropH = Math.max(1, cellH - padY * 2);
+
+            canvas.width = Math.ceil(cropW);
+            canvas.height = Math.ceil(cropH);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(sheet, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
+
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
+                d[i + 3] = 0;
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            loadedHeads.push({
+              id: `wh_${r}_${c}`,
+              name: `Head #${r * cols + c + 1}`,
+              color: 'transparent',
+              img: canvas.toDataURL('image/png')
+            });
+          }
+        }
+
+        if (loadedHeads.length > 0) {
+          catalog.Head = loadedHeads;
+          selected.Head = loadedHeads[0];
+          renderHeadButtons(loadedHeads);
+          if (currentTab === 'Head') renderGrid();
+          updatePreview();
+          if (statusEl) statusEl.textContent = `โหลดสำเร็จ ${loadedHeads.length} หัว`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'ใช้หัวเริ่มต้น (ตัดภาพไม่สำเร็จ)';
+      }
+    };
+
+    sheet.onerror = () => {
+      if (statusEl) statusEl.textContent = 'ใช้หัวเริ่มต้น (ไม่พบ heads_all.png)';
+    };
+  }
+
+  init();
+  safeRun(loadLegs);
+  safeRun(loadTorsos);
+  safeRun(loadHairs);
+  safeRun(loadWhiteHeadsFromSheet);
+</script>
+
+</body>
+</html>
