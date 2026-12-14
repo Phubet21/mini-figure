@@ -3,228 +3,447 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create a Minifigure Clone</title>
+  <title>Create a Minifigure</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { margin: 0; background-color: #f4f4f4; display: flex; justify-content: center; padding: 20px; }
-    .app-container {
-      width: 100%; max-width: 480px; background: #fff; border-radius: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden; display: flex; flex-direction: column;
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-    /* Header */
-    .header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 16px 20px; border-bottom: 1px solid #eee;
-    }
-    .price-display { font-size: 18px; font-weight: bold; color: #222; }
-    .save-btn {
-      background-color: #006db7; color: white; border: none; padding: 8px 20px;
-      border-radius: 20px; font-weight: bold; cursor: pointer; transition: 0.2s;
-    }
-    .save-btn:hover { background-color: #005590; }
 
-    /* Preview Canvas */
-    .preview-area {
-      position: relative; height: 350px; background-color: #f9f9f9;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #332757;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .minifig-stage {
-      transition: transform 0.4s ease;
-      display: flex; flex-direction: column; align-items: center;
+
+    .builder-modal {
+      width: 100%;
+      max-width: 1040px;
+      height: 680px;
+      max-height: 92vh;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      overflow: hidden;
     }
-    .head-group {
+
+    /* Left Panel: Tabs + Grid */
+    .left-panel {
+      background: #ffffff;
+      border-right: 1px solid #e2e6ec;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #edf0f4;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-pill {
+      border: 1.5px solid #006db7;
+      background: #ffffff;
+      color: #006db7;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-pill:hover {
+      background: #eef6fc;
+    }
+
+    .tab-pill.active {
+      background: #006db7;
+      color: #ffffff;
+    }
+
+    .catalog-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    .parts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .part-tile {
+      aspect-ratio: 1 / 1;
+      background: #f6f7f9;
+      border: 2px solid transparent;
+      border-radius: 10px;
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
       position: relative;
-      display: flex; flex-direction: column; align-items: center;
+    }
+
+    .part-tile:hover {
+      background: #eef2f7;
+      border-color: #c5d3e0;
+    }
+
+    .part-tile.selected {
+      background: #eaf4fc;
+      border-color: #006db7;
+    }
+
+    .part-tile img {
+      width: 78%;
+      height: 78%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .part-fallback-box {
+      width: 52px;
+      height: 46px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .part-tile-caption {
+      font-size: 10px;
+      color: #4a5568;
+      margin-top: 4px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-note {
+      font-size: 11px;
+      color: #64748b;
+      padding: 8px 16px;
+      background: #f8fafc;
+      border-top: 1px solid #edf0f4;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Right Panel: Preview + Top Actions */
+    .right-panel {
+      background: #f3f5f8;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      min-height: 0;
+    }
+
+    .right-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      flex-shrink: 0;
+    }
+
+    .total-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #1e293b;
+      background: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .save-action-btn {
+      background: #006db7;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 109, 183, 0.28);
+      transition: background 0.15s ease;
+    }
+
+    .save-action-btn:hover {
+      background: #005590;
+    }
+
+    .stage-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      min-height: 0;
+    }
+
+    .minifig-character {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.35s ease;
+      user-select: none;
+      line-height: 0;
+    }
+
+    .char-head-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       z-index: 3;
     }
-    .part-headwear { height: 22px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 5; }
-    .part-hair {
-      position: absolute;
-      top: -6px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 52px;
-      height: 38px;
-      pointer-events: none;
-      z-index: 4;
+
+    .char-headwear {
+      width: 96px;
+      height: 44px;
       display: none;
       align-items: center;
       justify-content: center;
+      margin-bottom: -24px;
+      z-index: 5;
+      pointer-events: none;
     }
-    .part-hair img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
+
+    .char-hair {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 76px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      pointer-events: none;
     }
-    .part-head {
-      width: 32px; height: 30px; border-radius: 8px; display: flex;
-      align-items: center; justify-content: center; font-size: 13px; font-weight: bold;
-      overflow: hidden; position: relative; z-index: 2;
+
+    .char-hair img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
-    .part-head img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    .part-torso-row {
-      display: flex; align-items: center; justify-content: center;
-      position: relative; z-index: 2; margin-top: -5px;
-    }
-    .part-torso {
-      width: 96px; height: 58px; border-radius: 6px 6px 2px 2px;
-      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px;
+
+    .char-head {
+      width: 78px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 20px;
+      position: relative;
+      z-index: 2;
       overflow: hidden;
     }
-    .part-torso img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    .part-legs {
-      width: 58px; height: 56px; border-radius: 0 0 4px 4px; margin-top: -3px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; position: relative; z-index: 1;
-    }
-    .part-legs img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    .rotate-btn {
-      position: absolute; bottom: 16px; right: 16px; background: #fff;
-      border: 1px solid #ddd; padding: 8px 14px; border-radius: 20px;
-      cursor: pointer; font-size: 13px; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+
+    .char-head img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
 
-    /* Category Tabs */
-    .tabs {
-      display: flex; overflow-x: auto; gap: 8px; padding: 12px 16px;
-      border-bottom: 1px solid #eee; scrollbar-width: none;
+    .char-torso {
+      width: 194px;
+      height: 116px;
+      margin-top: -18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      padding: 8px 16px; border-radius: 20px; border: 1px solid #006db7;
-      background: #fff; color: #006db7; font-weight: 600; font-size: 13px;
-      white-space: nowrap; cursor: pointer; transition: 0.2s;
-    }
-    .tab-btn.active { background: #006db7; color: #fff; }
 
-    /* Parts Grid */
-    .parts-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-      padding: 16px; max-height: 260px; overflow-y: auto;
+    .char-torso img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
-    .part-card {
-      border: 2px solid #eee; border-radius: 12px; padding: 12px 8px;
-      text-align: center; cursor: pointer; transition: 0.15s;
-    }
-    .part-card:hover { border-color: #bbb; }
-    .part-card.selected { border-color: #006db7; background-color: #f0f7fc; }
-    .part-swatch {
-      width: 52px; height: 48px; border-radius: 8px; margin: 0 auto 8px;
-      display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden;
-    }
-    .part-swatch img {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    .part-name { font-size: 12px; color: #333; }
 
-    /* Picker Sections */
-    .picker-section {
-      padding: 12px 16px 16px; border-top: 1px solid #eee; background: #fafafa;
+    .char-legs {
+      width: 122px;
+      height: 114px;
+      margin-top: -14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+      overflow: hidden;
     }
-    .picker-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 13px; font-weight: 700; color: #222; margin-bottom: 8px;
+
+    .char-legs img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
-    .picker-status {
-      font-size: 11px; font-weight: 500; color: #666;
+
+    .rotate-pill-btn {
+      position: absolute;
+      right: 24px;
+      bottom: 22px;
+      background: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+      transition: all 0.15s ease;
     }
-    .picker-grid {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
-      max-height: 210px; overflow-y: auto;
+
+    .rotate-pill-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
     }
-    #hair-picker {
-      grid-template-columns: repeat(5, 1fr);
-      max-height: none;
-    }
-    #torso-picker, #legs-picker {
-      grid-template-columns: repeat(4, 1fr);
-      max-height: none;
-    }
-    .picker-btn {
-      border: 1px solid #ddd; border-radius: 8px; padding: 4px;
-      background: #fff; cursor: pointer; transition: 0.15s;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      min-height: 48px;
-    }
-    .picker-btn:hover { border-color: #006db7; }
-    .picker-btn.active { border: 2px solid #006db7; background: #f0f7fc; }
-    .picker-btn img {
-      width: 44px; height: 42px; object-fit: contain; display: block; margin: auto;
-    }
-    .picker-label {
-      font-size: 10px; color: #444; margin-top: 2px; line-height: 1.1; text-align: center;
+
+    @media (max-width: 820px) {
+      body {
+        padding: 0;
+        background: #f3f5f8;
+      }
+
+      .builder-modal {
+        grid-template-columns: 1fr;
+        grid-template-rows: 320px 1fr;
+        height: 100vh;
+        max-height: 100vh;
+        border-radius: 0;
+      }
+
+      .left-panel {
+        order: 2;
+        border-right: none;
+        border-top: 1px solid #e2e6ec;
+      }
+
+      .right-panel {
+        order: 1;
+      }
+
+      .right-header {
+        padding: 12px 16px;
+      }
+
+      .char-head {
+        width: 66px;
+        height: 60px;
+      }
+
+      .char-hair {
+        width: 94px;
+        height: 64px;
+        top: -10px;
+      }
+
+      .char-torso {
+        width: 162px;
+        height: 98px;
+        margin-top: -15px;
+      }
+
+      .char-legs {
+        width: 102px;
+        height: 96px;
+        margin-top: -12px;
+      }
+
+      .rotate-pill-btn {
+        right: 14px;
+        bottom: 12px;
+        padding: 7px 14px;
+      }
     }
   </style>
 </head>
 <body>
 
-<div class="app-container">
-  <!-- Header -->
-  <div class="header">
-    <div class="price-display">รวม: <span id="total-price">159</span></div>
-    <button type="button" class="save-btn" onclick="saveMinifigure()">Save</button>
+<div class="builder-modal">
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="tabs-bar" id="category-tabs"></div>
+    <div class="catalog-scroll">
+      <div class="parts-grid" id="parts-grid"></div>
+    </div>
+    <div class="status-note">
+      <span id="sheet-status">กำลังโหลดหัว 56 แบบ...</span>
+      <span id="parts-status">กำลังโหลดชิ้นส่วน...</span>
+    </div>
   </div>
 
-  <!-- Preview Area -->
-  <div class="preview-area">
-    <div class="minifig-stage" id="minifig-stage">
-      <div class="head-group">
-        <div class="part-headwear" id="view-headwear"></div>
-        <div class="part-hair" id="view-hair"></div>
-        <div class="part-head" id="view-head">^_^</div>
+  <!-- Right Panel -->
+  <div class="right-panel">
+    <div class="right-header">
+      <div class="total-badge">รวม: <span id="total-price">159</span></div>
+      <div class="action-group">
+        <button type="button" class="save-action-btn" onclick="saveMinifigure()">Save</button>
       </div>
-      <div class="part-torso-row">
-        <div class="part-torso" id="view-torso"></div>
+    </div>
+
+    <div class="stage-wrapper">
+      <div class="minifig-character" id="minifig-stage">
+        <div class="char-head-wrap">
+          <div class="char-headwear" id="view-headwear"></div>
+          <div class="char-hair" id="view-hair"></div>
+          <div class="char-head" id="view-head">^_^</div>
+        </div>
+        <div class="char-torso" id="view-torso"></div>
+        <div class="char-legs" id="view-legs"></div>
       </div>
-      <div class="part-legs" id="view-legs"></div>
     </div>
-    <button type="button" class="rotate-btn" onclick="rotateFigure()">↻ Rotate</button>
-  </div>
 
-  <!-- Category Tabs -->
-  <div class="tabs" id="category-tabs"></div>
-
-  <!-- Parts Grid -->
-  <div class="parts-grid" id="parts-grid"></div>
-
-  <!-- 1. ลำตัว -->
-  <div class="picker-section">
-    <div class="picker-header">
-      <span>1. ลำตัว</span>
-      <span class="picker-status" id="torso-status">กำลังโหลดลำตัว...</span>
-    </div>
-    <div class="picker-grid" id="torso-picker"></div>
-  </div>
-
-  <!-- 3. ทรงผม -->
-  <div class="picker-section">
-    <div class="picker-header">
-      <span>3. ทรงผม</span>
-      <span class="picker-status" id="hair-status">กำลังโหลดทรงผม...</span>
-    </div>
-    <div class="picker-grid" id="hair-picker"></div>
-  </div>
-
-  <!-- 4. ส่วนขา -->
-  <div class="picker-section">
-    <div class="picker-header">
-      <span>4. ส่วนขา</span>
-      <span class="picker-status" id="legs-status">กำลังโหลดส่วนขา...</span>
-    </div>
-    <div class="picker-grid" id="legs-picker"></div>
-  </div>
-
-  <!-- 2. หัว (56 แบบจาก heads_all.png) -->
-  <div class="picker-section">
-    <div class="picker-header">
-      <span>2. หัว (56 แบบ)</span>
-      <span class="picker-status" id="head-sheet-status">กำลังโหลด heads_all.png...</span>
-    </div>
-    <div class="picker-grid" id="white-head-picker"></div>
+    <button type="button" class="rotate-pill-btn" onclick="rotateFigure()">↻ Rotate</button>
   </div>
 </div>
 
@@ -248,7 +467,7 @@
   ];
 
   const hairSources = [
-    { id: 'hair_none', name: 'ไม่ใส่ผม', files: [] },
+    { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' },
     { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'] },
     { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'] },
     { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'] },
@@ -263,13 +482,13 @@
 
   const catalog = {
     Head: [...fallbackHeads],
+    Torso: [],
+    Legs: [],
     Hair: [
       { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }
     ],
-    Torso: [],
-    Legs: [],
     Headwear: [
-      { id: 'hw0', name: 'None', color: 'transparent' },
+      { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
       { id: 'hw1', name: 'Red Cap', color: '#d01012' },
       { id: 'hw2', name: 'Wizard Hat', color: '#4a148c' },
       { id: 'hw3', name: 'Construction', color: '#ff8f00' }
@@ -278,13 +497,13 @@
 
   const selected = {
     Head: catalog.Head[0],
-    Hair: catalog.Hair[0],
     Torso: null,
     Legs: null,
+    Hair: catalog.Hair[0],
     Headwear: catalog.Headwear[0]
   };
 
-  let currentTab = 'Head';
+  let currentTab = 'Torso';
   let rotation = 0;
 
   function safeRun(fn) {
@@ -296,20 +515,16 @@
   }
 
   function init() {
-    safeRun(renderTabs);
-    safeRun(renderGrid);
-    safeRun(() => renderTorsoButtons(catalog.Torso));
-    safeRun(() => renderHairButtons(catalog.Hair));
-    safeRun(() => renderLegsButtons(catalog.Legs));
-    safeRun(() => renderHeadButtons(catalog.Head));
-    safeRun(updatePreview);
+    renderTabs();
+    renderGrid();
+    updatePreview();
   }
 
   function renderTabs() {
-    const tabsContainer = document.getElementById('category-tabs');
-    if (!tabsContainer) return;
-    tabsContainer.innerHTML = Object.keys(catalog).map(cat => `
-      <button type="button" class="tab-btn ${cat === currentTab ? 'active' : ''}" onclick="switchTab('${cat}')">
+    const tabsEl = document.getElementById('category-tabs');
+    if (!tabsEl) return;
+    tabsEl.innerHTML = Object.keys(catalog).map(cat => `
+      <button type="button" class="tab-pill ${cat === currentTab ? 'active' : ''}" onclick="switchTab('${cat}')">
         ${cat}
       </button>
     `).join('');
@@ -322,24 +537,33 @@
   }
 
   function renderGrid() {
-    const grid = document.getElementById('parts-grid');
-    if (!grid) return;
+    const gridEl = document.getElementById('parts-grid');
+    if (!gridEl) return;
     const items = catalog[currentTab] || [];
-    const curSel = selected[currentTab];
-    grid.innerHTML = items.map(item => {
-      const isSelected = curSel && curSel.id === item.id;
-      const swatchStyle = item.img
-        ? 'background: transparent;'
-        : (item.color ? `background-color: ${item.color}; border: 1px solid #ccc;` : 'background: #f0f0f0;');
-      const content = item.img
-        ? `<img src="${item.img}" alt="${item.name}">`
-        : (item.icon || item.text || '');
+    const currentItem = selected[currentTab];
+
+    if (items.length === 0) {
+      gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:28px 12px;font-size:13px;">ยังไม่มีรูปในหมวด ${currentTab}</div>`;
+      return;
+    }
+
+    gridEl.innerHTML = items.map(item => {
+      const isSelected = currentItem && currentItem.id === item.id;
+      let visualHtml = '';
+
+      if (item.img) {
+        visualHtml = `<img src="${item.img}" alt="${item.name}">`;
+      } else if (item.icon) {
+        visualHtml = `<div class="part-fallback-box" style="background:#e2e8f0;color:#475569;">${item.icon}</div>`;
+      } else {
+        visualHtml = `<div class="part-fallback-box" style="background:${item.color || '#ffd500'};color:#1e293b;">${item.text || ''}</div>`;
+      }
 
       return `
-        <div class="part-card ${isSelected ? 'selected' : ''}" onclick="selectPart('${item.id}')">
-          <div class="part-swatch" style="${swatchStyle}">${content}</div>
-          <div class="part-name">${item.name}</div>
-        </div>
+        <button type="button" class="part-tile ${isSelected ? 'selected' : ''}" onclick="selectPart('${item.id}')" title="${item.name}">
+          ${visualHtml}
+          <span class="part-tile-caption">${item.name}</span>
+        </button>
       `;
     }).join('');
   }
@@ -348,40 +572,29 @@
     const item = (catalog[currentTab] || []).find(i => i.id === id);
     if (!item) return;
     selected[currentTab] = item;
-    syncQuickPickerActive();
     renderGrid();
     updatePreview();
   }
 
-  function syncQuickPickerActive() {
-    const map = [
-      ['white-head-picker', selected.Head && selected.Head.id],
-      ['hair-picker', selected.Hair && selected.Hair.id],
-      ['torso-picker', selected.Torso && selected.Torso.id],
-      ['legs-picker', selected.Legs && selected.Legs.id]
-    ];
-    map.forEach(([elId, activeId]) => {
-      const picker = document.getElementById(elId);
-      if (!picker) return;
-      picker.querySelectorAll('.picker-btn').forEach(btn => {
-        btn.classList.toggle('active', activeId && btn.dataset.itemId === activeId);
-      });
-    });
-  }
-
   function updatePreview() {
-    const hwEl = document.getElementById('view-headwear');
-    if (hwEl && selected.Headwear) {
-      hwEl.style.backgroundColor = selected.Headwear.color || 'transparent';
+    const priceEl = document.getElementById('total-price');
+    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
+
+    const headEl = document.getElementById('view-head');
+    if (headEl && selected.Head) {
+      if (selected.Head.img) {
+        headEl.style.background = 'transparent';
+        headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
+      } else {
+        headEl.style.background = selected.Head.color || '#ffd500';
+        headEl.textContent = selected.Head.text || '';
+      }
     }
 
     const hairEl = document.getElementById('view-hair');
     if (hairEl) {
       if (selected.Hair && selected.Hair.img) {
         hairEl.style.display = 'flex';
-        hairEl.style.width = '52px';
-        hairEl.style.height = '38px';
-        hairEl.style.top = '-6px';
         hairEl.innerHTML = `<img src="${selected.Hair.img}" alt="${selected.Hair.name}">`;
       } else {
         hairEl.style.display = 'none';
@@ -389,32 +602,22 @@
       }
     }
 
-    const headEl = document.getElementById('view-head');
-    if (headEl && selected.Head) {
-      headEl.style.width = '32px';
-      headEl.style.height = '30px';
-      if (selected.Head.img) {
-        headEl.style.backgroundColor = 'transparent';
-        headEl.style.boxShadow = 'none';
-        headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
+    const headwearEl = document.getElementById('view-headwear');
+    if (headwearEl) {
+      if (selected.Headwear && selected.Headwear.id !== 'hw0' && selected.Headwear.color) {
+        headwearEl.style.display = 'flex';
+        headwearEl.innerHTML = `<div style="width:66px;height:28px;border-radius:14px 14px 4px 4px;background:${selected.Headwear.color};"></div>`;
       } else {
-        headEl.style.backgroundColor = selected.Head.color || '#ffd500';
-        headEl.style.boxShadow = 'inset 0 -3px 0 rgba(0,0,0,0.1)';
-        headEl.textContent = selected.Head.text || '';
+        headwearEl.style.display = 'none';
+        headwearEl.innerHTML = '';
       }
     }
 
     const torsoEl = document.getElementById('view-torso');
     if (torsoEl) {
       if (selected.Torso && selected.Torso.img) {
-        torsoEl.style.backgroundColor = 'transparent';
-        torsoEl.style.width = '96px';
-        torsoEl.style.height = '58px';
         torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
       } else {
-        torsoEl.style.backgroundColor = 'transparent';
-        torsoEl.style.width = '96px';
-        torsoEl.style.height = '58px';
         torsoEl.innerHTML = '';
       }
     }
@@ -422,20 +625,11 @@
     const legsEl = document.getElementById('view-legs');
     if (legsEl) {
       if (selected.Legs && selected.Legs.img) {
-        legsEl.style.backgroundColor = 'transparent';
-        legsEl.style.width = '58px';
-        legsEl.style.height = '56px';
         legsEl.innerHTML = `<img src="${selected.Legs.img}" alt="${selected.Legs.name}">`;
       } else {
-        legsEl.style.backgroundColor = 'transparent';
-        legsEl.style.width = '58px';
-        legsEl.style.height = '56px';
         legsEl.innerHTML = '';
       }
     }
-
-    const priceEl = document.getElementById('total-price');
-    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
   }
 
   function rotateFigure() {
@@ -445,378 +639,30 @@
   }
 
   function saveMinifigure() {
-    const summary = Object.entries(selected)
-      .filter(([, item]) => Boolean(item))
-      .map(([part, item]) => `- ${part}: ${item.name}`)
+    const details = Object.entries(selected)
+      .filter(([, v]) => Boolean(v))
+      .map(([k, v]) => `- ${k}: ${v.name}`)
       .join('\n');
-    alert(`บันทึกตัวละครสำเร็จ!\n\nรายละเอียด:\n${summary}\n\nราคา: ตัวละ ${FIXED_PRICE}`);
+    alert(`บันทึกตัวละครสำเร็จ!\n\n${details}\n\nราคา: ตัวละ ${FIXED_PRICE}`);
   }
 
-  function renderHeadButtons(heads) {
-    const picker = document.getElementById('white-head-picker');
-    if (!picker) return;
-    picker.innerHTML = '';
-
-    heads.forEach(headItem => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'picker-btn';
-      btn.dataset.itemId = headItem.id;
-      btn.title = headItem.name;
-
-      if (headItem.img) {
-        const thumb = document.createElement('img');
-        thumb.src = headItem.img;
-        thumb.alt = headItem.name;
-        btn.appendChild(thumb);
-      } else {
-        const box = document.createElement('div');
-        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;background:${headItem.color};margin:auto;`;
-        box.textContent = headItem.text || '';
-        btn.appendChild(box);
-      }
-
-      btn.onclick = () => {
-        selected.Head = headItem;
-        syncQuickPickerActive();
-        if (currentTab === 'Head') renderGrid();
-        updatePreview();
-      };
-
-      picker.appendChild(btn);
-    });
-
-    syncQuickPickerActive();
-  }
-
-  function renderHairButtons(hairs) {
-    const picker = document.getElementById('hair-picker');
-    if (!picker) return;
-    picker.innerHTML = '';
-
-    hairs.forEach(hairItem => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'picker-btn';
-      btn.dataset.itemId = hairItem.id;
-      btn.title = hairItem.name;
-
-      if (hairItem.img) {
-        const thumb = document.createElement('img');
-        thumb.src = hairItem.img;
-        thumb.alt = hairItem.name;
-        btn.appendChild(thumb);
-      } else {
-        const noneBox = document.createElement('div');
-        noneBox.style.cssText = 'width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#666;background:#f0f0f0;';
-        noneBox.textContent = hairItem.icon || '✕';
-        btn.appendChild(noneBox);
-      }
-
-      const label = document.createElement('span');
-      label.className = 'picker-label';
-      label.textContent = hairItem.name;
-      btn.appendChild(label);
-
-      btn.onclick = () => {
-        selected.Hair = hairItem;
-        syncQuickPickerActive();
-        if (currentTab === 'Hair') renderGrid();
-        updatePreview();
-      };
-
-      picker.appendChild(btn);
-    });
-
-    syncQuickPickerActive();
-  }
-
-  function renderTorsoButtons(torsos) {
-    const picker = document.getElementById('torso-picker');
-    if (!picker) return;
-    picker.innerHTML = '';
-
-    torsos.forEach(torsoItem => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'picker-btn';
-      btn.dataset.itemId = torsoItem.id;
-      btn.title = torsoItem.name;
-
-      if (torsoItem.img) {
-        const thumb = document.createElement('img');
-        thumb.src = torsoItem.img;
-        thumb.alt = torsoItem.name;
-        btn.appendChild(thumb);
-      }
-
-      const label = document.createElement('span');
-      label.className = 'picker-label';
-      label.textContent = torsoItem.name;
-      btn.appendChild(label);
-
-      btn.onclick = () => {
-        selected.Torso = torsoItem;
-        syncQuickPickerActive();
-        if (currentTab === 'Torso') renderGrid();
-        updatePreview();
-      };
-
-      picker.appendChild(btn);
-    });
-
-    syncQuickPickerActive();
-  }
-
-  function renderLegsButtons(legsList) {
-    const picker = document.getElementById('legs-picker');
-    if (!picker) return;
-    picker.innerHTML = '';
-
-    legsList.forEach(legsItem => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'picker-btn';
-      btn.dataset.itemId = legsItem.id;
-      btn.title = legsItem.name;
-
-      if (legsItem.img) {
-        const thumb = document.createElement('img');
-        thumb.src = legsItem.img;
-        thumb.alt = legsItem.name;
-        btn.appendChild(thumb);
-      }
-
-      const label = document.createElement('span');
-      label.className = 'picker-label';
-      label.textContent = legsItem.name;
-      btn.appendChild(label);
-
-      btn.onclick = () => {
-        selected.Legs = legsItem;
-        syncQuickPickerActive();
-        if (currentTab === 'Legs') renderGrid();
-        updatePreview();
-      };
-
-      picker.appendChild(btn);
-    });
-
-    syncQuickPickerActive();
-  }
-
-  function removeLightBackgroundToTransparent(img) {
+  function cleanAndTrimPartImage(img, bgThreshold = 235) {
+    const w = img.naturalWidth || 120;
+    const h = img.naturalHeight || 120;
     const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth || 120;
-    canvas.height = img.naturalHeight || 120;
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, w, h);
 
-    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const imgData = ctx.getImageData(0, 0, w, h);
     const d = imgData.data;
+
     for (let i = 0; i < d.length; i += 4) {
-      if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
+      if (d[i] > bgThreshold && d[i + 1] > bgThreshold && d[i + 2] > bgThreshold) {
         d[i + 3] = 0;
       }
     }
-    ctx.putImageData(imgData, 0, 0);
-    return canvas.toDataURL('image/png');
-  }
 
-  function tryLoadImageFromCandidates(candidates, onSuccess, onFail) {
-    if (!candidates || candidates.length === 0) {
-      if (onFail) onFail();
-      return;
-    }
-
-    let idx = 0;
-    function attempt() {
-      if (idx >= candidates.length) {
-        if (onFail) onFail();
-        return;
-      }
-      const rawName = candidates[idx++];
-      const url = encodeURI(rawName);
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const clean = removeLightBackgroundToTransparent(img);
-          onSuccess(clean);
-        } catch (e) {
-          onSuccess(url);
-        }
-      };
-      img.onerror = attempt;
-      img.src = url;
-    }
-    attempt();
-  }
-
-  function loadLegs() {
-    const statusEl = document.getElementById('legs-status');
-    let done = 0;
-    const found = [];
-
-    legsSources.forEach(entry => {
-      tryLoadImageFromCandidates(
-        entry.files,
-        cleanImg => {
-          const item = { id: entry.id, name: entry.name, color: 'transparent', img: cleanImg };
-          found.push(item);
-          if (!selected.Legs) selected.Legs = item;
-          done++;
-          catalog.Legs = [...found];
-          renderLegsButtons(catalog.Legs);
-          if (currentTab === 'Legs') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = `โหลดขาแล้ว ${found.length}/${legsSources.length} แบบ`;
-        },
-        () => {
-          done++;
-          if (done === legsSources.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดขาแล้ว ${found.length} แบบ` : 'ไม่พบรูปส่วนขา';
-          }
-        }
-      );
-    });
-  }
-
-  function loadTorsos() {
-    const statusEl = document.getElementById('torso-status');
-    let done = 0;
-    const found = [];
-
-    torsoSources.forEach(entry => {
-      tryLoadImageFromCandidates(
-        entry.files,
-        cleanImg => {
-          const item = { id: entry.id, name: entry.name, color: 'transparent', img: cleanImg };
-          found.push(item);
-          if (!selected.Torso) selected.Torso = item;
-          done++;
-          catalog.Torso = [...found];
-          renderTorsoButtons(catalog.Torso);
-          if (currentTab === 'Torso') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = `โหลดลำตัวแล้ว ${found.length}/${torsoSources.length} แบบ`;
-        },
-        () => {
-          done++;
-          if (done === torsoSources.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดลำตัวแล้ว ${found.length} แบบ` : 'ไม่พบรูปส่วนลำตัว';
-          }
-        }
-      );
-    });
-  }
-
-  function loadHairs() {
-    const statusEl = document.getElementById('hair-status');
-    const baseHair = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }];
-    const entriesWithImg = hairSources.filter(h => h.files && h.files.length > 0);
-    let done = 0;
-    const found = [];
-
-    if (entriesWithImg.length === 0) {
-      if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
-      return;
-    }
-
-    entriesWithImg.forEach(entry => {
-      tryLoadImageFromCandidates(
-        entry.files,
-        cleanImg => {
-          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg });
-          done++;
-          catalog.Hair = [...baseHair, ...found];
-          renderHairButtons(catalog.Hair);
-          if (currentTab === 'Hair') renderGrid();
-          if (statusEl) statusEl.textContent = `โหลดแล้ว ${found.length}/${entriesWithImg.length} ทรง`;
-        },
-        () => {
-          done++;
-          if (done === entriesWithImg.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดแล้ว ${found.length} ทรง` : 'ไม่พบรูปทรงผม';
-          }
-        }
-      );
-    });
-  }
-
-  function loadWhiteHeadsFromSheet() {
-    const statusEl = document.getElementById('head-sheet-status');
-    const sheet = new Image();
-    sheet.src = 'heads_all.png';
-
-    sheet.onload = () => {
-      try {
-        const rows = 7;
-        const cols = 8;
-        const startX = sheet.naturalWidth * 0.045;
-        const startY = sheet.naturalHeight * 0.085;
-        const gridW  = sheet.naturalWidth * 0.91;
-        const gridH  = sheet.naturalHeight * 0.83;
-        const cellW = gridW / cols;
-        const cellH = gridH / rows;
-        const loadedHeads = [];
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const canvas = document.createElement('canvas');
-            const padX = cellW * 0.06;
-            const padY = cellH * 0.03;
-            const cropX = startX + c * cellW + padX;
-            const cropY = startY + r * cellH + padY;
-            const cropW = Math.max(1, cellW - padX * 2);
-            const cropH = Math.max(1, cellH - padY * 2);
-
-            canvas.width = Math.ceil(cropW);
-            canvas.height = Math.ceil(cropH);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(sheet, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
-
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const d = imgData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
-                d[i + 3] = 0;
-              }
-            }
-            ctx.putImageData(imgData, 0, 0);
-
-            loadedHeads.push({
-              id: `wh_${r}_${c}`,
-              name: `Head #${r * cols + c + 1}`,
-              color: 'transparent',
-              img: canvas.toDataURL('image/png')
-            });
-          }
-        }
-
-        if (loadedHeads.length > 0) {
-          catalog.Head = loadedHeads;
-          selected.Head = loadedHeads[0];
-          renderHeadButtons(loadedHeads);
-          if (currentTab === 'Head') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = `โหลดสำเร็จ ${loadedHeads.length} หัว`;
-        }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'ใช้หัวเริ่มต้น (ตัดภาพไม่สำเร็จ)';
-      }
-    };
-
-    sheet.onerror = () => {
-      if (statusEl) statusEl.textContent = 'ใช้หัวเริ่มต้น (ไม่พบ heads_all.png)';
-    };
-  }
-
-  init();
-  safeRun(loadLegs);
-  safeRun(loadTorsos);
-  safeRun(loadHairs);
-  safeRun(loadWhiteHeadsFromSheet);
-</script>
-
-</body>
-</html>
+    let minX = w, minY = h, maxX = -1, maxY = -1;
+    for (let y = 0; y
