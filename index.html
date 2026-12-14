@@ -448,7 +448,7 @@
   var FIXED_PRICE = 159;
   var CATEGORIES = ['Head', 'Torso', 'Legs', 'Hair', 'Headwear'];
 
-  // ตั้งค่าโฟลเดอร์ของแต่ละหมวด (เช่น '' สำหรับ root หรือ 'faces/' ถ้าอยู่ในโฟลเดอร์)
+  // แก้ prefix ให้ตรงกับตำแหน่งไฟล์จริง เช่น '' หรือ 'faces/'
   var PATH_PREFIX = {
     Head: '',
     Torso: '',
@@ -460,117 +460,107 @@
     return n < 10 ? '0' + n : String(n);
   }
 
-  function getPartUrl(catKey, filename) {
-    var prefix = PATH_PREFIX[catKey] || '';
-    if (prefix && !prefix.endsWith('/')) {
-      prefix += '/';
-    }
-    return encodeURI(prefix + filename);
+  function partSrc(cat, file) {
+    var p = PATH_PREFIX[cat] || '';
+    if (p && p.charAt(p.length - 1) !== '/') p += '/';
+    return encodeURI(p + file);
   }
 
-  function buildFaceCatalog() {
-    var list = [];
-    var rows = 7;
-    var cols = 8;
-    var index = 1;
-    for (var r = 1; r <= rows; r++) {
-      for (var c = 1; c <= cols; c++) {
-        var fname = 'face_' + pad2(index) + '_row' + r + '_col' + c + '_3d.png';
-        list.push({
-          id: 'face_' + index,
-          name: 'Face #' + index,
-          img: getPartUrl('Head', fname),
+  function makeFaces() {
+    var arr = [];
+    var idx = 1;
+    for (var r = 1; r <= 7; r++) {
+      for (var c = 1; c <= 8; c++) {
+        var f = 'face_' + pad2(idx) + '_row' + r + '_col' + c + '_3d.png';
+        arr.push({
+          id: 'face_' + idx,
+          name: 'Face #' + idx,
+          img: partSrc('Head', f),
           color: '#ffd500',
           text: '^_^'
         });
-        index++;
+        idx++;
       }
     }
-    return list;
+    return arr;
   }
 
-  function buildTorsoCatalog() {
-    var torsoDefs = [
-      { code: 'torso_01_red.png', name: 'ลำตัวแดง', color: '#dc2626' },
-      { code: 'torso_02_blue.png', name: 'ลำตัวน้ำเงิน', color: '#2563eb' },
-      { code: 'torso_03_yellow.png', name: 'ลำตัวเหลือง', color: '#eab308' },
-      { code: 'torso_04_green.png', name: 'ลำตัวเขียว', color: '#16a34a' },
-      { code: 'torso_05_orange.png', name: 'ลำตัวส้ม', color: '#ea580c' },
-      { code: 'torso_06_purple.png', name: 'ลำตัวม่วง', color: '#7e22ce' },
-      { code: 'torso_07_pink.png', name: 'ลำตัวชมพู', color: '#db2777' },
-      { code: 'torso_08_black.png', name: 'ลำตัวดำ', color: '#1f2937' },
-      { code: 'torso_09_white.png', name: 'ลำตัวขาว', color: '#e5e7eb' },
-      { code: 'torso_10_cyan.png', name: 'ลำตัวฟ้า', color: '#0891b2' },
-      { code: 'torso_11_brown.png', name: 'ลำตัวน้ำตาล', color: '#78350f' },
-      { code: 'torso_12_grey.png', name: 'ลำตัวเทา', color: '#6b7280' }
+  function makeTorsos() {
+    var defs = [
+      ['torso_01_red.png', 'ลำตัวแดง', '#dc2626'],
+      ['torso_02_blue.png', 'ลำตัวน้ำเงิน', '#2563eb'],
+      ['torso_03_yellow.png', 'ลำตัวเหลือง', '#eab308'],
+      ['torso_04_green.png', 'ลำตัวเขียว', '#16a34a'],
+      ['torso_05_orange.png', 'ลำตัวส้ม', '#ea580c'],
+      ['torso_06_purple.png', 'ลำตัวม่วง', '#7e22ce'],
+      ['torso_07_pink.png', 'ลำตัวชมพู', '#db2777'],
+      ['torso_08_black.png', 'ลำตัวดำ', '#1f2937'],
+      ['torso_09_white.png', 'ลำตัวขาว', '#e5e7eb'],
+      ['torso_10_cyan.png', 'ลำตัวฟ้า', '#0891b2'],
+      ['torso_11_brown.png', 'ลำตัวน้ำตาล', '#78350f'],
+      ['torso_12_grey.png', 'ลำตัวเทา', '#6b7280']
     ];
-
-    var list = [];
-    for (var i = 0; i < torsoDefs.length; i++) {
-      var item = torsoDefs[i];
-      list.push({
+    var arr = [];
+    for (var i = 0; i < defs.length; i++) {
+      arr.push({
         id: 'torso_' + (i + 1),
-        name: item.name,
-        img: getPartUrl('Torso', item.code),
-        color: item.color,
+        name: defs[i][1],
+        img: partSrc('Torso', defs[i][0]),
+        color: defs[i][2],
         text: 'TORSO'
       });
     }
-    return list;
+    return arr;
   }
 
-  function buildLegsCatalog() {
-    var legDefs = [
-      { code: 'legs_01_red.png', name: 'ขาแดง', color: '#dc2626' },
-      { code: 'legs_02_blue.png', name: 'ขาน้ำเงิน', color: '#2563eb' },
-      { code: 'legs_03_yellow.png', name: 'ขาเหลือง', color: '#eab308' },
-      { code: 'legs_04_green.png', name: 'ขาเขียว', color: '#16a34a' },
-      { code: 'legs_05_orange.png', name: 'ขาส้ม', color: '#ea580c' },
-      { code: 'legs_06_purple.png', name: 'ขาม่วง', color: '#7e22ce' },
-      { code: 'legs_07_pink.png', name: 'ขาชมพู', color: '#db2777' },
-      { code: 'legs_08_black.png', name: 'ขาดำ', color: '#1f2937' },
-      { code: 'legs_09_white.png', name: 'ขาขาว', color: '#e5e7eb' },
-      { code: 'legs_10_cyan.png', name: 'ขาฟ้า', color: '#0891b2' },
-      { code: 'legs_11_brown.png', name: 'ขาน้ำตาล', color: '#78350f' },
-      { code: 'legs_12_grey.png', name: 'ขาเทา', color: '#6b7280' }
+  function makeLegs() {
+    var defs = [
+      ['legs_01_red.png', 'ขาแดง', '#dc2626'],
+      ['legs_02_blue.png', 'ขาน้ำเงิน', '#2563eb'],
+      ['legs_03_yellow.png', 'ขาเหลือง', '#eab308'],
+      ['legs_04_green.png', 'ขาเขียว', '#16a34a'],
+      ['legs_05_orange.png', 'ขาส้ม', '#ea580c'],
+      ['legs_06_purple.png', 'ขาม่วง', '#7e22ce'],
+      ['legs_07_pink.png', 'ขาชมพู', '#db2777'],
+      ['legs_08_black.png', 'ขาดำ', '#1f2937'],
+      ['legs_09_white.png', 'ขาขาว', '#e5e7eb'],
+      ['legs_10_cyan.png', 'ขาฟ้า', '#0891b2'],
+      ['legs_11_brown.png', 'ขาน้ำตาล', '#78350f'],
+      ['legs_12_grey.png', 'ขาเทา', '#6b7280']
     ];
-
-    var list = [];
-    for (var i = 0; i < legDefs.length; i++) {
-      var item = legDefs[i];
-      list.push({
+    var arr = [];
+    for (var i = 0; i < defs.length; i++) {
+      arr.push({
         id: 'leg_' + (i + 1),
-        name: item.name,
-        img: getPartUrl('Legs', item.code),
-        color: item.color,
+        name: defs[i][1],
+        img: partSrc('Legs', defs[i][0]),
+        color: defs[i][2],
         text: 'LEGS'
       });
     }
-    return list;
+    return arr;
   }
 
-  function buildHairCatalog() {
-    var list = [
-      { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }
-    ];
+  function makeHair() {
+    var arr = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }];
     for (var i = 1; i <= 46; i++) {
       var setName = i <= 24 ? 'set1' : 'set2';
-      var fname = 'hair_only_' + pad2(i) + '_' + setName + '.png';
-      list.push({
+      var f = 'hair_only_' + pad2(i) + '_' + setName + '.png';
+      arr.push({
         id: 'hair_' + i,
         name: 'Hair #' + i + ' (' + setName + ')',
-        img: getPartUrl('Hair', fname),
+        img: partSrc('Hair', f),
         icon: 'HAIR'
       });
     }
-    return list;
+    return arr;
   }
 
   var catalog = {
-    Head: buildFaceCatalog(),
-    Torso: buildTorsoCatalog(),
-    Legs: buildLegsCatalog(),
-    Hair: buildHairCatalog(),
+    Head: makeFaces(),
+    Torso: makeTorsos(),
+    Legs: makeLegs(),
+    Hair: makeHair(),
     Headwear: [
       { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
       { id: 'hw1', name: 'Red Cap', color: '#d01012' },
@@ -584,3 +574,148 @@
     Torso: catalog.Torso[0],
     Legs: catalog.Legs[0],
     Hair: catalog.Hair[0],
+    Headwear: catalog.Headwear[0]
+  };
+
+  var currentTab = 'Head';
+  var rotation = 0;
+
+  function makeFallbackNode(item) {
+    var box = document.createElement('div');
+    box.className = 'part-fallback-box';
+    if (item.icon) {
+      box.style.background = '#e2e8f0';
+      box.style.color = '#334155';
+      box.textContent = item.icon;
+    } else {
+      box.style.background = item.color || '#ffd500';
+      box.style.color = '#ffffff';
+      box.textContent = item.text || '';
+    }
+    return box;
+  }
+
+  function renderTabs() {
+    var tabsEl = document.getElementById('category-tabs');
+    if (!tabsEl) return;
+    tabsEl.innerHTML = '';
+
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      (function (cat) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-pill' + (cat === currentTab ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = function () {
+          currentTab = cat;
+          renderTabs();
+          renderGrid();
+        };
+        tabsEl.appendChild(btn);
+      })(CATEGORIES[i]);
+    }
+  }
+
+  function renderGrid() {
+    var gridEl = document.getElementById('parts-grid');
+    if (!gridEl) return;
+    gridEl.innerHTML = '';
+
+    var items = catalog[currentTab] || [];
+    var currentItem = selected[currentTab];
+
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'part-tile' + (currentItem && currentItem.id === item.id ? ' selected' : '');
+        tile.title = item.name;
+
+        var cap = document.createElement('span');
+        cap.className = 'part-tile-caption';
+        cap.textContent = item.name;
+
+        if (item.img && !item.failed) {
+          var img = document.createElement('img');
+          img.src = item.img;
+          img.alt = item.name;
+          img.onerror = function () {
+            item.failed = true;
+            if (img.parentNode) img.parentNode.removeChild(img);
+            tile.insertBefore(makeFallbackNode(item), cap);
+            if (selected[currentTab] && selected[currentTab].id === item.id) {
+              updatePreview();
+            }
+          };
+          tile.appendChild(img);
+        } else {
+          tile.appendChild(makeFallbackNode(item));
+        }
+
+        tile.appendChild(cap);
+
+        tile.onclick = function () {
+          selected[currentTab] = item;
+          renderGrid();
+          updatePreview();
+        };
+
+        gridEl.appendChild(tile);
+      })(items[i]);
+    }
+  }
+
+  function setSlotImg(el, item, fallbackHtml) {
+    if (!el) return;
+    if (item && item.img && !item.failed) {
+      el.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = item.img;
+      img.alt = item.name;
+      img.onerror = function () {
+        item.failed = true;
+        el.innerHTML = fallbackHtml;
+      };
+      el.appendChild(img);
+    } else {
+      el.innerHTML = fallbackHtml;
+    }
+  }
+
+  function updatePreview() {
+    var priceEl = document.getElementById('total-price');
+    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
+
+    var headEl = document.getElementById('view-head');
+    if (headEl && selected.Head) {
+      headEl.style.background = 'transparent';
+      var hFb = '<div style="width:100%;height:100%;border-radius:14px;background:' +
+        (selected.Head.color || '#ffd500') +
+        ';color:#1e293b;display:flex;align-items:center;justify-content:center;">' +
+        (selected.Head.text || '^_^') + '</div>';
+      setSlotImg(headEl, selected.Head, hFb);
+    }
+
+    var hairEl = document.getElementById('view-hair');
+    if (hairEl) {
+      if (selected.Hair && selected.Hair.img && !selected.Hair.failed) {
+        hairEl.style.display = 'flex';
+        setSlotImg(hairEl, selected.Hair, '');
+      } else {
+        hairEl.style.display = 'none';
+        hairEl.innerHTML = '';
+      }
+    }
+
+    var hwEl = document.getElementById('view-headwear');
+    if (hwEl) {
+      if (selected.Headwear && selected.Headwear.id !== 'hw0' && selected.Headwear.color) {
+        hwEl.style.display = 'flex';
+        hwEl.innerHTML = '<div style="width:66px;height:28px;border-radius:14px 14px 4px 4px;background:' + selected.Headwear.color + ';"></div>';
+      } else {
+        hwEl.style.display = 'none';
+        hwEl.innerHTML = '';
+      }
+    }
+
+    var torsoEl = document.getElementById('view-torso');
