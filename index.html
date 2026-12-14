@@ -184,3 +184,212 @@
       list.push({
         id: 'hair_' + i,
         name: 'Hair #' + i + ' (' + setLabel + ')',
+        img: partSrc('Hair', fname),
+        color: colors[(i - 1) % colors.length],
+        text: 'HAIR'
+      });
+    }
+    return list;
+  }
+
+  var catalog = {
+    Head: buildHeads(),
+    Torso: buildTorsos(),
+    Legs: buildLegs(),
+    Hair: buildHair(),
+    Headwear: [
+      { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
+      { id: 'hw1', name: 'Red Cap', color: '#d01012' },
+      { id: 'hw2', name: 'Wizard Hat', color: '#4a148c' },
+      { id: 'hw3', name: 'Construction', color: '#ff8f00' }
+    ]
+  };
+
+  var selected = {
+    Head: catalog.Head[0],
+    Torso: catalog.Torso[0],
+    Legs: catalog.Legs[0],
+    Hair: catalog.Hair[0],
+    Headwear: catalog.Headwear[0]
+  };
+
+  var currentTab = 'Head';
+  var rotation = 0;
+
+  function makeFallbackNode(item) {
+    var box = document.createElement('div');
+    box.className = 'part-fallback-box';
+    if (item.icon) {
+      box.style.background = '#e2e8f0';
+      box.style.color = '#334155';
+      box.textContent = item.icon;
+    } else {
+      box.style.background = item.color || '#ffd500';
+      box.style.color = (item.color === '#e5e7eb' || item.color === '#ffd500') ? '#1e293b' : '#ffffff';
+      box.textContent = item.text || '';
+    }
+    return box;
+  }
+
+  function renderTabs() {
+    var tabsEl = document.getElementById('category-tabs');
+    if (!tabsEl) return;
+    tabsEl.innerHTML = '';
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      (function (cat) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-pill' + (cat === currentTab ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = function () { currentTab = cat; renderTabs(); renderGrid(); };
+        tabsEl.appendChild(btn);
+      })(CATEGORIES[i]);
+    }
+  }
+
+  function renderGrid() {
+    var gridEl = document.getElementById('parts-grid');
+    if (!gridEl) return;
+    gridEl.innerHTML = '';
+    var items = catalog[currentTab] || [];
+    var currentItem = selected[currentTab];
+
+    for (var i = 0; i < items.length; i++) {
+      (function (item) {
+        var tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'part-tile' + (currentItem && currentItem.id === item.id ? ' selected' : '');
+        tile.title = item.name;
+
+        var cap = document.createElement('span');
+        cap.className = 'part-tile-caption';
+        cap.textContent = item.name;
+
+        if (item.img && !item.failed) {
+          var img = document.createElement('img');
+          img.src = item.img;
+          img.alt = item.name;
+          img.onerror = function () {
+            item.failed = true;
+            if (img.parentNode) img.parentNode.removeChild(img);
+            tile.insertBefore(makeFallbackNode(item), cap);
+            if (selected[currentTab] && selected[currentTab].id === item.id) {
+              updatePreview();
+            }
+          };
+          tile.appendChild(img);
+        } else {
+          tile.appendChild(makeFallbackNode(item));
+        }
+
+        tile.appendChild(cap);
+        tile.onclick = function () { selected[currentTab] = item; renderGrid(); updatePreview(); };
+        gridEl.appendChild(tile);
+      })(items[i]);
+    }
+  }
+
+  function setSlotImg(el, item, fallbackHtml) {
+    if (!el) return;
+    if (item && item.img && !item.failed) {
+      el.innerHTML = '';
+      var img = document.createElement('img');
+      img.src = item.img;
+      img.alt = item.name;
+      img.onerror = function () {
+        item.failed = true;
+        el.innerHTML = fallbackHtml;
+      };
+      el.appendChild(img);
+    } else {
+      el.innerHTML = fallbackHtml;
+    }
+  }
+
+  function updatePreview() {
+    var priceEl = document.getElementById('total-price');
+    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
+
+    var headEl = document.getElementById('view-head');
+    if (headEl && selected.Head) {
+      var hFb = '<div style="width:100%;height:100%;border-radius:14px;background:' +
+        (selected.Head.color || '#ffd500') +
+        ';color:#1e293b;display:flex;align-items:center;justify-content:center;">' +
+        (selected.Head.text || '^_^') + '</div>';
+      setSlotImg(headEl, selected.Head, hFb);
+    }
+
+    var hairEl = document.getElementById('view-hair');
+    if (hairEl) {
+      if (selected.Hair && selected.Hair.id !== 'hair_none' && selected.Hair.img && !selected.Hair.failed) {
+        hairEl.style.display = 'flex';
+        setSlotImg(hairEl, selected.Hair, '');
+      } else {
+        hairEl.style.display = 'none';
+        hairEl.innerHTML = '';
+      }
+    }
+
+    var hwEl = document.getElementById('view-headwear');
+    if (hwEl) {
+      if (selected.Headwear && selected.Headwear.id !== 'hw0' && selected.Headwear.color) {
+        hwEl.style.display = 'flex';
+        hwEl.innerHTML = '<div style="width:66px;height:28px;border-radius:14px 14px 4px 4px;background:' + selected.Headwear.color + ';"></div>';
+      } else {
+        hwEl.style.display = 'none';
+        hwEl.innerHTML = '';
+      }
+    }
+
+    var torsoEl = document.getElementById('view-torso');
+    if (torsoEl && selected.Torso) {
+      var tBg = selected.Torso.color || '#2563eb';
+      var tFg = (tBg === '#e5e7eb' || tBg === '#eab308') ? '#1e293b' : '#ffffff';
+      var tFb = '<div style="width:92px;height:78px;border-radius:10px;background:' + tBg + ';color:' + tFg + ';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' + selected.Torso.name + '</div>';
+      setSlotImg(torsoEl, selected.Torso, tFb);
+    }
+
+    var legsEl = document.getElementById('view-legs');
+    if (legsEl && selected.Legs) {
+      var lBg = selected.Legs.color || '#4a5568';
+      var lFg = (lBg === '#e5e7eb' || lBg === '#eab308') ? '#1e293b' : '#ffffff';
+      var lFb = '<div style="width:76px;height:82px;border-radius:8px;background:' + lBg + ';color:' + lFg + ';display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' + selected.Legs.name + '</div>';
+      setSlotImg(legsEl, selected.Legs, lFb);
+    }
+  }
+
+  function init() {
+    var statusEl = document.getElementById('sheet-status');
+    if (statusEl) statusEl.textContent = 'Head 56 · Torso 12 · Legs 12 · Hair 46';
+
+    var btnRotate = document.getElementById('btn-rotate');
+    if (btnRotate) {
+      btnRotate.onclick = function () {
+        rotation = rotation === 0 ? 180 : 0;
+        var stage = document.getElementById('minifig-stage');
+        if (stage) stage.style.transform = 'scaleX(' + (rotation === 180 ? -1 : 1) + ')';
+      };
+    }
+
+    var btnSave = document.getElementById('btn-save');
+    if (btnSave) {
+      btnSave.onclick = function () {
+        var lines = [];
+        for (var i = 0; i < CATEGORIES.length; i++) {
+          var k = CATEGORIES[i];
+          if (selected[k]) lines.push('- ' + k + ': ' + selected[k].name);
+        }
+        alert('บันทึกตัวละครสำเร็จ!\n\n' + lines.join('\n') + '\n\nราคา: ตัวละ ' + FIXED_PRICE);
+      };
+    }
+
+    renderTabs();
+    renderGrid();
+    updatePreview();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
