@@ -40,11 +40,11 @@
     .part-headwear { height: 22px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 5; }
     .part-hair {
       position: absolute;
-      top: -9px;
+      top: -2px;
       left: 50%;
       transform: translateX(-50%);
-      width: 66px;
-      height: 44px;
+      width: 48px;
+      height: 32px;
       pointer-events: none;
       z-index: 4;
       display: none;
@@ -55,7 +55,7 @@
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .part-head {
-      width: 54px; height: 50px; border-radius: 8px; display: flex;
+      width: 40px; height: 38px; border-radius: 8px; display: flex;
       align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
       overflow: hidden; position: relative; z-index: 2;
     }
@@ -64,10 +64,10 @@
     }
     .part-torso-row {
       display: flex; align-items: center; justify-content: center;
-      position: relative; z-index: 2; margin-top: -3px;
+      position: relative; z-index: 2; margin-top: -4px;
     }
     .part-torso {
-      width: 108px; height: 64px; border-radius: 6px 6px 2px 2px;
+      width: 96px; height: 58px; border-radius: 6px 6px 2px 2px;
       display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px;
       overflow: hidden;
     }
@@ -80,7 +80,7 @@
       margin: 0 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
     }
     .part-legs {
-      width: 66px; height: 62px; border-radius: 0 0 4px 4px; margin-top: -2px;
+      width: 58px; height: 56px; border-radius: 0 0 4px 4px; margin-top: -3px;
       display: flex; align-items: center; justify-content: center;
       overflow: hidden; position: relative; z-index: 1;
     }
@@ -409,23 +409,27 @@
     if (selected.Head.img) {
       headEl.style.backgroundColor = 'transparent';
       headEl.style.boxShadow = 'none';
+      headEl.style.width = '40px';
+      headEl.style.height = '38px';
       headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
     } else {
       headEl.style.backgroundColor = selected.Head.color || '#ffd500';
       headEl.style.boxShadow = 'inset 0 -3px 0 rgba(0,0,0,0.1)';
+      headEl.style.width = '40px';
+      headEl.style.height = '38px';
       headEl.textContent = selected.Head.text || '';
     }
 
     const torsoEl = document.getElementById('view-torso');
     if (selected.Torso && selected.Torso.img) {
       torsoEl.style.backgroundColor = 'transparent';
-      torsoEl.style.width = '108px';
-      torsoEl.style.height = '64px';
+      torsoEl.style.width = '96px';
+      torsoEl.style.height = '58px';
       torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
     } else {
       torsoEl.style.backgroundColor = selected.Torso.color || '#e5e5e5';
-      torsoEl.style.width = '56px';
-      torsoEl.style.height = '60px';
+      torsoEl.style.width = '52px';
+      torsoEl.style.height = '56px';
       torsoEl.textContent = selected.Torso.text || '';
     }
 
@@ -433,13 +437,13 @@
     if (legsEl) {
       if (selected.Legs && selected.Legs.img) {
         legsEl.style.backgroundColor = 'transparent';
-        legsEl.style.width = '66px';
-        legsEl.style.height = '62px';
+        legsEl.style.width = '58px';
+        legsEl.style.height = '56px';
         legsEl.innerHTML = `<img src="${selected.Legs.img}" alt="${selected.Legs.name}">`;
       } else {
         legsEl.style.backgroundColor = selected.Legs.color || '#e5e5e5';
-        legsEl.style.width = '54px';
-        legsEl.style.height = '56px';
+        legsEl.style.width = '50px';
+        legsEl.style.height = '52px';
         legsEl.innerHTML = '';
       }
     }
@@ -830,16 +834,4 @@
     };
 
     sheet.onerror = () => {
-      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png (ใช้หัวเริ่มต้น)';
-    };
-  }
-
-  init();
-  loadLegs();
-  loadTorsos();
-  loadHairs();
-  loadWhiteHeadsFromSheet();
-</script>
-
-</body>
-</html>
+      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png (ใช้
