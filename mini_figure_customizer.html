@@ -112,7 +112,7 @@
       background: #fff; cursor: pointer; transition: 0.15s;
     }
     .quick-head-btn:hover { border-color: #006db7; }
-    .quick-head-btn.active { border-color: #006db7; background: #f0f7fc; }
+    .quick-head-btn.active { border: 2px solid #006db7; background: #f0f7fc; }
     .quick-head-btn img {
       width: 40px; height: 40px; object-fit: contain; display: block; margin: auto;
     }
@@ -341,4 +341,64 @@
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const d = imgData.data;
           for (let i = 0; i < d.length; i += 4) {
-            const rVal = d[i], gVal = d
+            const rVal = d[i], gVal = d[i + 1], bVal = d[i + 2];
+            const sat = Math.max(rVal, gVal, bVal) - Math.min(rVal, gVal, bVal);
+            const lum = (rVal + gVal + bVal) / 3;
+
+            const isSkin = sat > 14 && lum > 110;
+            const isInkOrDetail = lum < 135;
+            if (!isSkin && !isInkOrDetail) {
+              d[i + 3] = 0;
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+
+          const headItem = {
+            id: `wh_${r}_${c}`,
+            name: `Head #${r * cols + c + 1}`,
+            color: 'transparent',
+            img: canvas.toDataURL('image/png'),
+            price: 0.25
+          };
+          loadedHeads.push(headItem);
+
+          if (picker) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'quick-head-btn';
+            btn.dataset.headId = headItem.id;
+            btn.title = headItem.name;
+
+            const thumb = document.createElement('img');
+            thumb.src = headItem.img;
+            thumb.alt = headItem.name;
+            btn.appendChild(thumb);
+
+            btn.onclick = () => {
+              selected.Head = headItem;
+              syncQuickPickerActive();
+              if (currentTab === 'Head') renderGrid();
+              updatePreview();
+            };
+
+            picker.appendChild(btn);
+          }
+        }
+      }
+
+      if (loadedHeads.length > 0) {
+        catalog.Head = loadedHeads;
+        selected.Head = loadedHeads[0];
+        syncQuickPickerActive();
+        if (currentTab === 'Head') renderGrid();
+        updatePreview();
+      }
+    };
+  }
+
+  init();
+  loadWhiteHeadsFromSheet();
+</script>
+
+</body>
+</html>
