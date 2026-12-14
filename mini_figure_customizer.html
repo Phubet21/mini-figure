@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build Your Mini Figure</title>
+<style>
+:root{--ink:#202124;--muted:#687078;--line:#e7e9ec;--bg:#f6f7f8;--accent:#171717}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:22px 5vw;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-weight:850;letter-spacing:.12em;font-size:15px}.brand span{display:block;font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:600;margin-top:3px}
+main{max-width:1120px;margin:34px auto;padding:0 20px}.intro{text-align:center;margin-bottom:26px}.intro h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px}.intro p{color:var(--muted);margin:0}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 8px 28px #20212408}
+.preview{min-height:530px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 75%,#e9ebed 0,transparent 45%),#fff}
+.preview svg{width:min(100%,360px);height:410px;overflow:visible}
+.figure-name{font-size:18px;font-weight:750;margin-top:8px}.hint{font-size:12px;color:var(--muted);margin-top:4px}
+.controls h2{font-size:18px;margin:0 0 16px}.field{margin:0 0 15px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
+select,input{width:100%;border:1px solid #dfe2e5;border-radius:10px;padding:12px 13px;background:#fff;font:inherit;color:var(--ink);outline:none}
+select:focus,input:focus{border-color:#777;box-shadow:0 0 0 3px #0000000c}
+.swatches{display:flex;gap:9px;flex-wrap:wrap}.swatch{width:34px;height:34px;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px #cfd3d7;cursor:pointer}.swatch[aria-pressed=true]{box-shadow:0 0 0 2px #222}
+.pricebar{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:17px;margin-top:20px}.price{font-size:25px;font-weight:850}.small{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:10px;margin-top:16px}.btn{border:0;border-radius:11px;padding:13px 16px;font-weight:750;cursor:pointer;font:inherit}.primary{background:#171717;color:white;flex:1}.secondary{background:#f0f1f2;color:#222}
+.notice{font-size:12px;color:var(--muted);line-height:1.6;margin-top:16px}
+@media(max-width:760px){main{margin:22px auto}.layout{grid-template-columns:1fr}.preview{min-height:450px}.preview svg{height:350px}header{padding:17px 20px}}
+</style>
+</head>
+<body>
+<header><div class="brand">MINI FIGURE STUDIO<span>BUILD YOUR OWN CHARACTER</span></div><div class="small">DEMO WEBSITE · FREE PROTOTYPE</div></header>
+<main>
+  <div class="intro"><h1>ออกแบบมินิฟิกเกอร์ของคุณ</h1><p>เลือกชิ้นส่วน แล้วดูตัวละครเปลี่ยนแปลงได้ทันที</p></div>
+  <div class="layout">
+    <section class="panel preview">
+      <svg id="figure" viewBox="0 0 320 420" role="img" aria-label="ตัวอย่างมินิฟิกเกอร์">
+        <ellipse cx="160" cy="390" rx="78" ry="12" fill="#dfe2e5"/>
+        <g id="legs"></g><g id="body"></g><g id="arms"></g><g id="head"></g><g id="hair"></g>
+      </svg>
+      <div class="figure-name" id="previewName">MY MINI FIGURE</div>
+      <div class="hint">ตัวอย่างภาพ 2D · เปลี่ยนชิ้นส่วนได้ทันที</div>
+    </section>
+    <section class="panel controls">
+      <h2>ปรับแต่งตัวละคร</h2>
+      <div class="field"><label for="name">ชื่อของตัวละคร</label><input id="name" maxlength="22" value="MY MINI FIGURE" placeholder="ใส่ชื่อของคุณ"></div>
+      <div class="field"><label for="hair">1. ทรงผม</label><select id="hair"><option value="short">ผมสั้น</option><option value="spiky">ผมตั้ง</option><option value="long">ผมยาว</option><option value="cap">หมวกแก๊ป</option><option value="none">ไม่มีผม</option></select></div>
+      <div class="field"><label>สีผม</label><div class="swatches" id="hairColors"></div></div>
+      <div class="field"><label for="face">2. ใบหน้า</label><select id="face"><option value="smile">ยิ้ม</option><option value="cool">แว่นกันแดด</option><option value="wink">ขยิบตา</option><option value="neutral">หน้านิ่ง</option></select></div>
+      <div class="field"><label for="torso">3. เสื้อ / ลำตัว</label><select id="torso"><option value="tee">เสื้อยืด</option><option value="hoodie">เสื้อฮู้ด</option><option value="suit">สูท</option><option value="jacket">แจ็กเก็ต</option></select></div>
+      <div class="field"><label>สีเสื้อ</label><div class="swatches" id="torsoColors"></div></div>
+      <div class="field"><label for="legsStyle">4. กางเกง / ขา</label><select id="legsStyle"><option value="pants">กางเกงขายาว</option><option value="shorts">กางเกงขาสั้น</option><option value="jeans">ยีนส์</option></select></div>
+      <div class="field"><label>สีขา</label><div class="swatches" id="legColors"></div></div>
+      <div class="pricebar"><div><div class="small">ราคาเดโม / 1 ตัว</div><div class="price">฿79.00</div></div><div class="small">ราคาแก้ไขได้ภายหลัง</div></div>
+      <div class="actions"><button class="btn primary" id="save">ดาวน์โหลดภาพตัวละคร</button><button class="btn secondary" id="reset">เริ่มใหม่</button></div>
+      <p class="notice">นี่คือเว็บต้นแบบฟรี ใช้ภาพวาดเวกเตอร์จำลองเพื่อทดลองระบบก่อน หากต้องการใช้ชิ้นส่วนสินค้าจริง สามารถเปลี่ยนภาพแต่ละชิ้นเป็นไฟล์ PNG พื้นหลังโปร่งใสของร้านได้</p>
+    </section>
+  </div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let colors={hair:'#252525',torso:'#2474c6',legs:'#26364b'};
+const palettes={hair:['#252525','#6b3f26','#d7b46a','#eeeeee','#d84a42','#7b55a5'],torso:['#2474c6','#d83c3c','#252525','#f0c52e','#27845c','#eeeeee'],legs:['#26364b','#222222','#6c7784','#9b633d','#eeeeee']};
+function swatches(id,key){$(id).innerHTML='';palettes[key].forEach(c=>{let b=document.createElement('button');b.className='swatch';b.style.background=c;b.setAttribute('aria-label',c);b.setAttribute('aria-pressed',colors[key]===c);b.onclick=()=>{colors[key]=c;swatches(id,key);draw()};$(id).appendChild(b)})}
+function shape(tag,attrs,parent){let e=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));parent.appendChild(e);return e}
+function draw(){
+ const legs=$('legs'),body=$('body'),arms=$('arms'),head=$('head'),hair=$('hair');
+ [legs,body,arms,head,hair].forEach(g=>g.innerHTML='');
+ const lc=colors.legs,tc=colors.torso,hc=colors.hair;
+ // legs
+ if($('legsStyle').value==='shorts'){
+  shape('path',{d:'M111 275 H209 L205 360 H165 L160 310 L155 360 H115 Z',fill:lc,stroke:'#202124','stroke-width':3,'stroke-linejoin':'round'},legs);
+  shape('path',{d:'M115 360 H155 V377 H115 Z M165 360 H205 V377 H165 Z',fill:'#fff',stroke:'#202124','stroke-width':3},legs);
+ }else{
+  shape('path',{d:'M111 274 H209 L204 378 H164 L160 312 L156 378 H116 Z',fill:lc,stroke:'#202124','stroke-width':3,'stroke-linejoin':'round'},legs);
+  shape('path',{d:'M116 378 H156 V386 H108 Q106 382 116 378 M164 378 H204 Q214 382 212 386 H164 Z',fill:'#30343a',stroke:'#202124','stroke-width':3},legs);
+ }
+ // torso
+ let torsoPath=$('torso').value==='hoodie'?'M112 160 Q160 145 208 160 L218 274 H102 Z':$('torso').value==='suit'?'M112 160 L208 160 L218 274 H102 Z':'M112 160 Q160 150 208 160 L218 274 H102 Z';
+ shape('path',{d:torsoPath,fill:tc,stroke:'#202124','stroke-width':3,'stroke-linejoin':'round'},body);
+ if($('torso').value==='suit'){
+  shape('path',{d:'M145 158 L160 180 L175 158 L168 242 H152 Z',fill:'#f4f4f4',stroke:'#202124','stroke-width':2},body);
+  shape('path',{d:'M151 178 L160 190 L169 178 L164 225 L156 225 Z',fill:'#bd3030'},body);
+ }else if($('torso').value==='hoodie'){
+  shape('path',{d:'M137 158 Q160 183 183 158',fill:'none',stroke:'#202124','stroke-width':3},body);
+  shape('path',{d:'M151 214 V260 M169 214 V260',stroke:'#fff','stroke-width':2,opacity:.7},body);
+ }else{
+  shape('path',{d:'M145 158 L160 180 L175 158',fill:'none',stroke:'#fff','stroke-width':3},body);
+ }
+ // arms
+ shape('path',{d:'M111 164 Q96 165 91 184 L78 250 Q75 265 90 268 Q102 270 106 254 L124 204 Z M209 164 Q224 165 229 184 L242 250 Q245 265 230 268 Q218 270 214 254 L196 204 Z',fill:tc,stroke:'#202124','stroke-width':3,'stroke-linejoin':'round'},arms);
+ shape('circle',{cx:86,cy:268,r:12,fill:'#e9b879',stroke:'#202124','stroke-width':3},arms);shape('circle',{cx:234,cy:268,r:12,fill:'#e9b879',stroke:'#202124','stroke-width':3},arms);
+ // head
+ shape('rect',{x:112,y:68,width:96,height:96,rx:25,fill:'#edbd7f',stroke:'#202124','stroke-width':3},head);
+ shape('rect',{x:145,y:54,width:30,height:17,rx:5,fill:'#edbd7f',stroke:'#202124','stroke-width':2},head);
+ if($('face').value==='cool'){
+  shape('rect',{x:126,y:105,width:29,height:15,rx:5,fill:'#24272b'},head);shape('rect',{x:165,y:105,width:29,height:15,rx:5,fill:'#24272b'},head);shape('path',{d:'M155 112 H165',stroke:'#24272b','stroke-width':4},head);
+ }else{
+  shape('circle',{cx:140,cy:111,r:4,fill:'#202124'},head);shape('circle',{cx:180,cy:111,r:4,fill:'#202124'},head);
+ }
+ if($('face').value==='smile')shape('path',{d:'M143 132 Q160 149 177 132',fill:'none',stroke:'#8d3c2d','stroke-width':3,'stroke-linecap':'round'},head);
+ if($('face').value==='wink'){shape('path',{d:'M132 111 H148 M171 111 Q180 103 189 111',stroke:'#202124','stroke-width':3,'stroke-linecap':'round'},head);shape('path',{d:'M145 132 Q160 143 176 132',fill:'none',stroke:'#8d3c2d','stroke-width':3},head)}
+ if($('face').value==='neutral')shape('path',{d:'M148 136 H172',stroke:'#8d3c2d','stroke-width':3,'stroke-linecap':'round'},head);
+ // hair styles
+ const style=$('hair').value;
+ if(style==='short')shape('path',{d:'M111 103 Q105 54 160 49 Q215 54 209 103 L194 91 Q178 82 160 88 Q137 81 124 96 Z',fill:hc,stroke:'#202124','stroke-width':3,'stroke-linejoin':'round'},hair);
+ if(style==='spiky')shape('path',{d:'M111 100 L116 72 L132 82 L139 48 L157 75 L174 43 L181 79 L201 62 L209 104 Q160 80 111 104 Z',fill:hc,stroke:'#202124','stroke-width':3,'stroke-linejoin':'round'},hair);
+ if(style==='long')shape('path',{d:'M111 102 Q105 54 160 49 Q215 54 209 102 L210 175 L192 175 L192 91 Q160 76 128 91 L128 175 L110 175 Z',fill:hc,stroke:'#202124','stroke-width':3,'stroke-linejoin':'round'},hair);
+ if(style==='cap'){shape('path',{d:'M112 99 Q112 54 160 51 Q208 54 208 99 Z',fill:hc,stroke:'#202124','stroke-width':3},hair);shape('path',{d:'M160 96 Q190 88 221 104 Q191 115 160 104 Z',fill:hc,stroke:'#202124','stroke-width':3},hair)}
+ $('previewName').textContent=$('name').value.trim()||'MY MINI FIGURE';
+}
+['hair','face','torso','legsStyle','name'].forEach(id=>$(id).addEventListener('input',draw));
+function reset(){ $('name').value='MY MINI FIGURE';$('hair').value='short';$('face').value='smile';$('torso').value='tee';$('legsStyle').value='pants';colors={hair:'#252525',torso:'#2474c6',legs:'#26364b'};['hair','torso','leg'].forEach(k=>swatches(k+'Colors',k==='leg'?'legs':k));draw()}
+$('reset').onclick=reset;
+$('save').onclick=()=>{let svg=$('figure').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');let data=new XMLSerializer().serializeToString(svg);let blob=new Blob([data],{type:'image/svg+xml;charset=utf-8'});let url=URL.createObjectURL(blob);let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=640;c.height=840;let ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,640,840);ctx.drawImage(img,0,0,640,840);let a=document.createElement('a');a.download='my-mini-figure.png';a.href=c.toDataURL('image/png');a.click();URL.revokeObjectURL(url)};img.src=url};
+swatches('hairColors','hair');swatches('torsoColors','torso');swatches('legColors','legs');draw();
+</script>
+</body></html>
