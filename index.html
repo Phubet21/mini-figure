@@ -25,24 +25,43 @@
 
     /* Preview Canvas */
     .preview-area {
-      position: relative; height: 320px; background-color: #f9f9f9;
+      position: relative; height: 330px; background-color: #f9f9f9;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .minifig-stage {
       transition: transform 0.4s ease;
       display: flex; flex-direction: column; align-items: center;
     }
-    /* จำลองส่วนประกอบ Minifigure ด้วย CSS Shapes */
-    .part-headwear { height: 24px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 2; }
+    .head-group {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center;
+      z-index: 2;
+    }
+    /* จำลองส่วนประกอบ Minifigure ด้วย CSS Shapes & Images */
+    .part-headwear { height: 22px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 4; }
+    .part-hair {
+      position: absolute;
+      top: -16px;
+      width: 72px;
+      height: 54px;
+      pointer-events: none;
+      z-index: 3;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .part-hair img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
     .part-head {
       width: 56px; height: 52px; border-radius: 8px; display: flex;
       align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
-      overflow: hidden;
+      overflow: hidden; position: relative; z-index: 2;
     }
     .part-head img {
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
-    .part-torso-row { display: flex; align-items: center; position: relative; }
+    .part-torso-row { display: flex; align-items: center; position: relative; z-index: 1; }
     .part-torso {
       width: 56px; height: 60px; border-radius: 6px 6px 2px 2px; margin-top: 2px;
       display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px;
@@ -96,29 +115,38 @@
     .part-name { font-size: 12px; color: #333; margin-bottom: 4px; }
     .part-price { font-size: 12px; font-weight: bold; color: #666; }
 
-    /* Quick White Head Picker Grid */
-    .quick-head-section {
-      padding: 12px 16px 18px; border-top: 1px solid #eee; background: #fafafa;
+    /* Picker Sections */
+    .picker-section {
+      padding: 12px 16px 16px; border-top: 1px solid #eee; background: #fafafa;
     }
-    .quick-head-header {
+    .picker-header {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 13px; font-weight: 700; color: #222; margin-bottom: 8px;
     }
-    .head-status {
+    .picker-status {
       font-size: 11px; font-weight: 500; color: #666;
     }
-    #white-head-picker {
+    .picker-grid {
       display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
       max-height: 210px; overflow-y: auto;
     }
-    .quick-head-btn {
-      border: 1px solid #ddd; border-radius: 8px; padding: 3px;
-      background: #fff; cursor: pointer; transition: 0.15s;
+    #hair-picker {
+      grid-template-columns: repeat(5, 1fr);
+      max-height: none;
     }
-    .quick-head-btn:hover { border-color: #006db7; }
-    .quick-head-btn.active { border: 2px solid #006db7; background: #f0f7fc; }
-    .quick-head-btn img {
+    .picker-btn {
+      border: 1px solid #ddd; border-radius: 8px; padding: 4px;
+      background: #fff; cursor: pointer; transition: 0.15s;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 48px;
+    }
+    .picker-btn:hover { border-color: #006db7; }
+    .picker-btn.active { border: 2px solid #006db7; background: #f0f7fc; }
+    .picker-btn img {
       width: 42px; height: 42px; object-fit: contain; display: block; margin: auto;
+    }
+    .picker-label {
+      font-size: 10px; color: #444; margin-top: 2px; line-height: 1.1; text-align: center;
     }
   </style>
 </head>
@@ -134,8 +162,11 @@
   <!-- Preview Area -->
   <div class="preview-area">
     <div class="minifig-stage" id="minifig-stage">
-      <div class="part-headwear" id="view-headwear"></div>
-      <div class="part-head" id="view-head">^_^</div>
+      <div class="head-group">
+        <div class="part-headwear" id="view-headwear"></div>
+        <div class="part-hair" id="view-hair"></div>
+        <div class="part-head" id="view-head">^_^</div>
+      </div>
       <div class="part-torso-row">
         <div class="part-acc" id="view-acc1"></div>
         <div class="part-torso" id="view-torso"></div>
@@ -152,13 +183,22 @@
   <!-- Parts Grid -->
   <div class="parts-grid" id="parts-grid"></div>
 
-  <!-- 2. หัว (56 แบบจาก heads_all.png) -->
-  <div class="quick-head-section">
-    <div class="quick-head-header">
-      <span>2. หัว (56 แบบ)</span>
-      <span class="head-status" id="head-sheet-status">กำลังโหลด heads_all.png...</span>
+  <!-- 3. ทรงผม (9 แบบ) -->
+  <div class="picker-section">
+    <div class="picker-header">
+      <span>3. ทรงผม (9 แบบ)</span>
+      <span class="picker-status" id="hair-status">กำลังเตรียมทรงผม...</span>
     </div>
-    <div id="white-head-picker"></div>
+    <div class="picker-grid" id="hair-picker"></div>
+  </div>
+
+  <!-- 2. หัว (56 แบบจาก heads_all.png) -->
+  <div class="picker-section">
+    <div class="picker-header">
+      <span>2. หัว (56 แบบ)</span>
+      <span class="picker-status" id="head-sheet-status">กำลังโหลด heads_all.png...</span>
+    </div>
+    <div class="picker-grid" id="white-head-picker"></div>
   </div>
 </div>
 
@@ -167,8 +207,26 @@
     { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^', price: 0.19 }
   ];
 
+  // รายการทรงผมทั้ง 9 แบบ (อิงจากไฟล์ภาพที่คุณส่งมา)
+  const hairSources = [
+    { id: 'hair_none', name: 'ไม่ใส่ผม', src: '', price: 0.00 },
+    { id: 'hair_1', name: 'ผมดำปัดข้าง', src: 'Screenshot 2026-12-14 160000.png', price: 0.35 },
+    { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', src: 'Screenshot 2026-12-14 160003.png', price: 0.35 },
+    { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', src: 'Screenshot 2026-12-14 160006.png', price: 0.35 },
+    { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', src: 'Screenshot 2026-12-14 160008.png', price: 0.35 },
+    { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', src: 'Screenshot 2026-12-14 160011.png', price: 0.35 },
+    { id: 'hair_6', name: 'ผมขาวปัดข้าง', src: 'Screenshot 2026-12-14 160015.png', price: 0.35 },
+    { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', src: 'Screenshot 2026-12-14 160038.png', price: 0.38 },
+    { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', src: 'Screenshot 2026-12-14 160041.png', price: 0.38 },
+    { id: 'hair_9', name: 'ผมดำหน้าม้า', src: 'Screenshot 2026-12-14 160046.png', price: 0.35 },
+    { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', src: 'Screenshot 2026-12-14 160051.png', price: 0.40 }
+  ];
+
   const catalog = {
     Head: [...fallbackHeads],
+    Hair: [
+      { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', price: 0.00 }
+    ],
     Torso: [
       { id: 't1', name: 'White Tee', color: '#e5e5e5', text: '', price: 0.48 },
       { id: 't2', name: 'Blue Jacket', color: '#006db7', text: 'ZIP', price: 0.63 },
@@ -203,6 +261,7 @@
 
   const selected = {
     Head: catalog.Head[0],
+    Hair: catalog.Hair[0],
     Torso: catalog.Torso[0],
     Legs: catalog.Legs[0],
     Headwear: catalog.Headwear[0],
@@ -268,15 +327,34 @@
   }
 
   function syncQuickPickerActive() {
-    const picker = document.getElementById('white-head-picker');
-    if (!picker) return;
-    picker.querySelectorAll('.quick-head-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.headId === selected.Head.id);
-    });
+    const headPicker = document.getElementById('white-head-picker');
+    if (headPicker) {
+      headPicker.querySelectorAll('.picker-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.itemId === selected.Head.id);
+      });
+    }
+
+    const hairPicker = document.getElementById('hair-picker');
+    if (hairPicker) {
+      hairPicker.querySelectorAll('.picker-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.itemId === selected.Hair.id);
+      });
+    }
   }
 
   function updatePreview() {
     document.getElementById('view-headwear').style.backgroundColor = selected.Headwear.color;
+
+    const hairEl = document.getElementById('view-hair');
+    if (hairEl) {
+      if (selected.Hair && selected.Hair.img) {
+        hairEl.style.display = 'flex';
+        hairEl.innerHTML = `<img src="${selected.Hair.img}" alt="${selected.Hair.name}">`;
+      } else {
+        hairEl.style.display = 'none';
+        hairEl.innerHTML = '';
+      }
+    }
 
     const headEl = document.getElementById('view-head');
     if (selected.Head.img) {
@@ -328,8 +406,8 @@
     heads.forEach(headItem => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'quick-head-btn';
-      btn.dataset.headId = headItem.id;
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = headItem.id;
       btn.title = headItem.name;
 
       if (headItem.img) {
@@ -357,6 +435,123 @@
     syncQuickPickerActive();
   }
 
+  function renderHairButtons(hairs) {
+    const picker = document.getElementById('hair-picker');
+    if (!picker) return;
+    picker.innerHTML = '';
+
+    hairs.forEach(hairItem => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = hairItem.id;
+      btn.title = hairItem.name;
+
+      if (hairItem.img) {
+        const thumb = document.createElement('img');
+        thumb.src = hairItem.img;
+        thumb.alt = hairItem.name;
+        btn.appendChild(thumb);
+      } else {
+        const noneBox = document.createElement('div');
+        noneBox.style.cssText = 'width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#666;background:#f0f0f0;';
+        noneBox.textContent = hairItem.icon || '✕';
+        btn.appendChild(noneBox);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'picker-label';
+      label.textContent = hairItem.name;
+      btn.appendChild(label);
+
+      btn.onclick = () => {
+        selected.Hair = hairItem;
+        syncQuickPickerActive();
+        if (currentTab === 'Hair') renderGrid();
+        updatePreview();
+      };
+
+      picker.appendChild(btn);
+    });
+
+    syncQuickPickerActive();
+  }
+
+  function removeLightBackgroundToTransparent(img) {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || 120;
+    canvas.height = img.naturalHeight || 120;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      // ตัดพื้นหลังสีขาวหรือเทาอ่อนรอบตัวทรงผมออก โดยไม่ลบผมสีขาว/เทาที่มีรายละเอียดขอบชัดเจน
+      if (r > 235 && g > 235 && b > 235) {
+        d[i + 3] = 0;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas.toDataURL('image/png');
+  }
+
+  function loadHairs() {
+    const statusEl = document.getElementById('hair-status');
+    const itemsWithImg = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', price: 0.00 }];
+    renderHairButtons(itemsWithImg);
+
+    const imageEntries = hairSources.filter(h => h.src);
+    let loadedCount = 0;
+
+    if (imageEntries.length === 0) {
+      if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
+      return;
+    }
+
+    imageEntries.forEach(entry => {
+      const img = new Image();
+      img.src = entry.src;
+
+      img.onload = () => {
+        try {
+          const cleanImg = removeLightBackgroundToTransparent(img);
+          itemsWithImg.push({
+            id: entry.id,
+            name: entry.name,
+            color: 'transparent',
+            img: cleanImg,
+            price: entry.price
+          });
+        } catch (e) {
+          itemsWithImg.push({
+            id: entry.id,
+            name: entry.name,
+            color: 'transparent',
+            img: entry.src,
+            price: entry.price
+          });
+        }
+
+        loadedCount++;
+        catalog.Hair = [...itemsWithImg];
+        renderHairButtons(catalog.Hair);
+        if (currentTab === 'Hair') renderGrid();
+        if (statusEl) {
+          statusEl.textContent = `โหลดแล้ว ${loadedCount}/${imageEntries.length} ทรง`;
+        }
+      };
+
+      img.onerror = () => {
+        loadedCount++;
+        if (statusEl) {
+          statusEl.textContent = `โหลดแล้ว ${loadedCount}/${imageEntries.length} ทรง`;
+        }
+      };
+    });
+  }
+
   function loadWhiteHeadsFromSheet() {
     const statusEl = document.getElementById('head-sheet-status');
     renderHeadButtons(fallbackHeads);
@@ -369,7 +564,6 @@
         const rows = 7;   // 7 แถว (ตรงกับภาพ 56 หัว)
         const cols = 8;   // 8 คอลัมน์ (ตรงกับภาพ 56 หัว)
 
-        // กรอบตาราง 7x8 ของภาพเต็มแผ่น (เผื่อขอบขาวซ้าย-ขวา-บน-ล่างเล็กน้อย)
         const startX = sheet.naturalWidth * 0.045;
         const startY = sheet.naturalHeight * 0.085;
         const gridW  = sheet.naturalWidth * 0.91;
@@ -382,7 +576,6 @@
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const canvas = document.createElement('canvas');
-            // เว้นระยะขอบด้านข้างเล็กน้อยเพื่อไม่ให้ติดหัวถัดไป
             const padX = cellW * 0.06;
             const padY = cellH * 0.03;
             const cropX = startX + c * cellW + padX;
@@ -400,7 +593,6 @@
               0, 0, canvas.width, canvas.height
             );
 
-            // ตัดเฉพาะพื้นหลังสีขาวออก โดยเก็บรายละเอียดหน้าตาไว้ครบ
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const d = imgData.data;
             for (let i = 0; i < d.length; i += 4) {
@@ -440,6 +632,7 @@
   }
 
   init();
+  loadHairs();
   loadWhiteHeadsFromSheet();
 </script>
 
