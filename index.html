@@ -17,10 +17,10 @@
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
     }
     .left-panel { display: flex; flex-direction: column; border-right: 1px solid #e2e6ec; min-height: 0; }
-    .tabs-bar { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid #edf0f4; overflow-x: auto; }
+    .tabs-bar { display: flex; gap: 8px; padding: 14px 16px; border-bottom: 1px solid #edf0f4; overflow-x: auto; flex-shrink: 0; }
     .tab-pill {
       border: 1.5px solid #006db7; background: #fff; color: #006db7;
-      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+      border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .tab-pill.active { background: #006db7; color: #fff; }
     .catalog-scroll { flex: 1; overflow-y: auto; padding: 16px; min-height: 0; }
@@ -38,7 +38,7 @@
     .part-tile-caption { font-size: 10px; color: #4a5568; margin-top: 4px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .status-note {
       font-size: 11px; color: #64748b; padding: 8px 16px; background: #f8fafc;
-      border-top: 1px solid #edf0f4; display: flex; justify-content: space-between;
+      border-top: 1px solid #edf0f4; display: flex; justify-content: space-between; flex-shrink: 0;
     }
 
     .right-panel { background: #f3f5f8; display: flex; flex-direction: column; position: relative; min-height: 0; }
@@ -205,9 +205,12 @@
   }
 
   function removeOuterBackground(ctx, width, height, tolerance = BG_TOLERANCE) {
+    if (!width || !height) return;
     const imageData = ctx.getImageData(0, 0, width, height);
     const data = imageData.data;
     const totalPixels = width * height;
+    if (totalPixels > 8000000) return;
+
     const visited = new Uint8Array(totalPixels);
     const isBg = new Uint8Array(totalPixels);
     const queue = new Int32Array(totalPixels);
@@ -323,7 +326,7 @@
   }
 
   async function getCroppedHeadDataUrl(item, tolerance = BG_TOLERANCE) {
-    if (!item.sheetFile) return '';
+    if (!item || !item.sheetFile) return '';
     const key = `head:${item.sheetFile}:${item.col}:${item.row}:${item.cols}:${item.rows}:${tolerance}`;
     if (transparentCache.has(key)) return transparentCache.get(key);
 
@@ -331,6 +334,8 @@
       const sheetImg = await loadImage(item.sheetFile);
       const cellW = Math.floor((sheetImg.naturalWidth || sheetImg.width) / item.cols);
       const cellH = Math.floor((sheetImg.naturalHeight || sheetImg.height) / item.rows);
+      if (!cellW || !cellH) return '';
+
       const sx = item.col * cellW;
       const sy = item.row * cellH;
 
@@ -350,7 +355,9 @@
   }
 
   function renderTabs() {
-    document.getElementById('category-tabs').innerHTML = Object.keys(catalog).map(cat =>
+    const tabsEl = document.getElementById('category-tabs');
+    if (!tabsEl) return;
+    tabsEl.innerHTML = Object.keys(catalog).map(cat =>
       `<button type="button" class="tab-pill ${cat === currentTab ? 'active' : ''}" onclick="switchTab('${cat}')">${cat}</button>`
     ).join('');
   }
@@ -365,12 +372,16 @@
     const items = catalog[currentTab] || [];
     const cur = selected[currentTab];
     const gridEl = document.getElementById('parts-grid');
+    if (!gridEl) return;
 
     gridEl.innerHTML = items.map(item => {
+      const directSrc = item.file ? encodeURI(item.file) : '';
       const hasImage = Boolean(item.file || item.sheetFile);
-      const box = hasImage
-        ? `<img data-id="${item.id}" alt="${item.name}" style="display:none;" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';"><div class="part-fallback-box" style="background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`
-        : `<div class="part-fallback-box" style="background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`;
+      const imgTag = hasImage
+        ? `<img data-id="${item.id}" src="${directSrc}" alt="${item.name}" style="${directSrc ? 'display:block;' : 'display:none;'}" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='flex';">`
+        : '';
+      const fallbackDisplay = directSrc ? 'display:none;' : 'display:flex;';
+      const box = `${imgTag}<div class="part-fallback-box" style="${fallbackDisplay}background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`;
       return `<button type="button" class="part-tile ${cur && cur.id === item.id ? 'selected' : ''}" onclick="pickItem('${item.id}')">${box}<span class="part-tile-caption">${item.name}</span></button>`;
     }).join('');
 
@@ -391,9 +402,7 @@
           imgEl.style.display = 'block';
           if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'none';
         }
-      } catch {
-        // คงกล่องสำรองไว้หากโหลดรูปไม่ได้
-      }
+      } catch {}
     });
   }
 
@@ -407,4 +416,83 @@
   }
 
   async function renderStage() {
-    document.getElementById('total-
+    document.getElementById('total-price').textContent = FIXED_PRICE;
+    document.querySelector('.char-head-wrap').style.transform = `translateY(${HEAD_FIT.offsetY}px)`;
+
+    const head = document.getElementById('view-head');
+    head.style.transform = `scale(${HEAD_FIT.headScale})`;
+    head.style.background = selected.Head.color || '#ffd500';
+    head.textContent = selected.Head.text || '^_^';
+
+    try {
+      if (selected.Head.sheetFile) {
+        const croppedHead = await getCroppedHeadDataUrl(selected.Head);
+        if (croppedHead) {
+          head.style.background = 'transparent';
+          head.innerHTML = `<img src="${croppedHead}" alt="${selected.Head.name}">`;
+        }
+      }
+    } catch {}
+
+    const hair = document.getElementById('view-hair');
+    hair.style.top = `${HEAD_FIT.hairTop}px`;
+    hair.style.transform = `translateX(-50%) scale(${HEAD_FIT.hairScale})`;
+    if (selected.Hair && selected.Hair.file) {
+      hair.style.display = 'flex';
+      hair.innerHTML = `<img src="${encodeURI(selected.Hair.file)}" alt="${selected.Hair.name}" onerror="this.parentElement.style.display='none'">`;
+      try {
+        const cleanedHair = await removeLightBackground(selected.Hair.file);
+        if (cleanedHair) {
+          hair.innerHTML = `<img src="${cleanedHair}" alt="${selected.Hair.name}" onerror="this.parentElement.style.display='none'">`;
+        }
+      } catch {}
+    } else {
+      hair.style.display = 'none';
+      hair.innerHTML = '';
+    }
+
+    const torso = document.getElementById('view-torso');
+    if (selected.Torso && selected.Torso.file) {
+      torso.innerHTML = `<img src="${encodeURI(selected.Torso.file)}" alt="${selected.Torso.name}" onerror="this.outerHTML='<div style=\\'width:92px;height:78px;border-radius:10px;background:${selected.Torso.color}\\'></div>'">`;
+      try {
+        const cleanedTorso = await removeLightBackground(selected.Torso.file);
+        if (cleanedTorso) {
+          torso.innerHTML = `<img src="${cleanedTorso}" alt="${selected.Torso.name}" onerror="this.outerHTML='<div style=\\'width:92px;height:78px;border-radius:10px;background:${selected.Torso.color}\\'></div>'">`;
+        }
+      } catch {}
+    } else {
+      torso.innerHTML = `<div style="width:92px;height:78px;border-radius:10px;background:${selected.Torso.color}"></div>`;
+    }
+
+    const legs = document.getElementById('view-legs');
+    if (selected.Legs && selected.Legs.file) {
+      legs.innerHTML = `<img src="${encodeURI(selected.Legs.file)}" alt="${selected.Legs.name}" onerror="this.outerHTML='<div style=\\'width:76px;height:82px;border-radius:8px;background:${selected.Legs.color}\\'></div>'">`;
+      try {
+        const cleanedLegs = await removeLightBackground(selected.Legs.file);
+        if (cleanedLegs) {
+          legs.innerHTML = `<img src="${cleanedLegs}" alt="${selected.Legs.name}" onerror="this.outerHTML='<div style=\\'width:76px;height:82px;border-radius:8px;background:${selected.Legs.color}\\'></div>'">`;
+        }
+      } catch {}
+    } else {
+      legs.innerHTML = `<div style="width:76px;height:82px;border-radius:8px;background:${selected.Legs.color}"></div>`;
+    }
+  }
+
+  function rotateFigure() {
+    flipped = !flipped;
+    document.getElementById('minifig-stage').style.transform = `scaleX(${flipped ? -1 : 1})`;
+  }
+
+  function saveMinifig() {
+    alert(
+      `บันทึกเรียบร้อย ราคา ${FIXED_PRICE} บาท\n` +
+      `หัว: ${selected.Head.name} | ผม: ${selected.Hair.name} | ลำตัว: ${selected.Torso.name} | ขา: ${selected.Legs.name}`
+    );
+  }
+
+  renderTabs();
+  renderGrid();
+  renderStage();
+</script>
+</body>
+</html>
