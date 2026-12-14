@@ -40,7 +40,7 @@
     .part-headwear { height: 22px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 5; }
     .part-hair {
       position: absolute;
-      top: -8px;
+      top: -9px;
       left: 50%;
       transform: translateX(-50%);
       width: 66px;
@@ -241,7 +241,6 @@
     { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^', price: 0.19 }
   ];
 
-  // รองรับทั้งชื่อไฟล์แบบเต็มและแบบสั้น (หากอัปโหลดไว้ในโฟลเดอร์เดียวกัน)
   const legsSources = [
     { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'], price: 0.42 },
     { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'], price: 0.42 },
@@ -360,7 +359,8 @@
       return `
         <div class="part-card ${isSelected ? 'selected' : ''}" onclick="selectPart('${item.id}')">
           <div class="part-swatch" style="${swatchStyle}">${content}</div>
-          <div class="part-name">${item.name}</div> <div class="part-price">$${Number(item.price || 0).toFixed(2)}</div>
+          <div class="part-name">${item.name}</div>
+          <div class="part-price">$${Number(item.price || 0).toFixed(2)}</div>
         </div>
       `;
     }).join('');
@@ -458,4 +458,388 @@
 
   function rotateFigure() {
     rotation = rotation === 0 ? 180 : 0;
-    document.getElementById('minifig-stage').style.transform = `scale
+    document.getElementById('minifig-stage').style.transform = `scaleX(${rotation === 180 ? -1 : 1})`;
+  }
+
+  function saveMinifigure() {
+    const summary = Object.entries(selected)
+      .map(([part, item]) => `- ${part}: ${item.name} ($${Number(item.price || 0).toFixed(2)})`)
+      .join('\n');
+    const total = document.getElementById('total-price').textContent;
+    alert(`บันทึกตัวละครสำเร็จ!\n\nรายละเอียด:\n${summary}\n\nราคารวม: $${total}`);
+  }
+
+  function renderHeadButtons(heads) {
+    const picker = document.getElementById('white-head-picker');
+    if (!picker) return;
+    picker.innerHTML = '';
+
+    heads.forEach(headItem => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = headItem.id;
+      btn.title = headItem.name;
+
+      if (headItem.img) {
+        const thumb = document.createElement('img');
+        thumb.src = headItem.img;
+        thumb.alt = headItem.name;
+        btn.appendChild(thumb);
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;background:${headItem.color};margin:auto;`;
+        box.textContent = headItem.text || '';
+        btn.appendChild(box);
+      }
+
+      btn.onclick = () => {
+        selected.Head = headItem;
+        syncQuickPickerActive();
+        if (currentTab === 'Head') renderGrid();
+        updatePreview();
+      };
+
+      picker.appendChild(btn);
+    });
+
+    syncQuickPickerActive();
+  }
+
+  function renderHairButtons(hairs) {
+    const picker = document.getElementById('hair-picker');
+    if (!picker) return;
+    picker.innerHTML = '';
+
+    hairs.forEach(hairItem => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = hairItem.id;
+      btn.title = hairItem.name;
+
+      if (hairItem.img) {
+        const thumb = document.createElement('img');
+        thumb.src = hairItem.img;
+        thumb.alt = hairItem.name;
+        btn.appendChild(thumb);
+      } else {
+        const noneBox = document.createElement('div');
+        noneBox.style.cssText = 'width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#666;background:#f0f0f0;';
+        noneBox.textContent = hairItem.icon || '✕';
+        btn.appendChild(noneBox);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'picker-label';
+      label.textContent = hairItem.name;
+      btn.appendChild(label);
+
+      btn.onclick = () => {
+        selected.Hair = hairItem;
+        syncQuickPickerActive();
+        if (currentTab === 'Hair') renderGrid();
+        updatePreview();
+      };
+
+      picker.appendChild(btn);
+    });
+
+    syncQuickPickerActive();
+  }
+
+  function renderTorsoButtons(torsos) {
+    const picker = document.getElementById('torso-picker');
+    if (!picker) return;
+    picker.innerHTML = '';
+
+    torsos.forEach(torsoItem => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = torsoItem.id;
+      btn.title = torsoItem.name;
+
+      if (torsoItem.img) {
+        const thumb = document.createElement('img');
+        thumb.src = torsoItem.img;
+        thumb.alt = torsoItem.name;
+        btn.appendChild(thumb);
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#fff;background:${torsoItem.color};margin:auto;`;
+        box.textContent = torsoItem.text || '';
+        btn.appendChild(box);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'picker-label';
+      label.textContent = torsoItem.name;
+      btn.appendChild(label);
+
+      btn.onclick = () => {
+        selected.Torso = torsoItem;
+        syncQuickPickerActive();
+        if (currentTab === 'Torso') renderGrid();
+        updatePreview();
+      };
+
+      picker.appendChild(btn);
+    });
+
+    syncQuickPickerActive();
+  }
+
+  function renderLegsButtons(legsList) {
+    const picker = document.getElementById('legs-picker');
+    if (!picker) return;
+    picker.innerHTML = '';
+
+    legsList.forEach(legsItem => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = legsItem.id;
+      btn.title = legsItem.name;
+
+      if (legsItem.img) {
+        const thumb = document.createElement('img');
+        thumb.src = legsItem.img;
+        thumb.alt = legsItem.name;
+        btn.appendChild(thumb);
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#fff;background:${legsItem.color};margin:auto;`;
+        box.textContent = legsItem.text || '';
+        btn.appendChild(box);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'picker-label';
+      label.textContent = legsItem.name;
+      btn.appendChild(label);
+
+      btn.onclick = () => {
+        selected.Legs = legsItem;
+        syncQuickPickerActive();
+        if (currentTab === 'Legs') renderGrid();
+        updatePreview();
+      };
+
+      picker.appendChild(btn);
+    });
+
+    syncQuickPickerActive();
+  }
+
+  function removeLightBackgroundToTransparent(img) {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth || 120;
+    canvas.height = img.naturalHeight || 120;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) {
+        d[i + 3] = 0;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    return canvas.toDataURL('image/png');
+  }
+
+  function tryLoadImageFromCandidates(candidates, onSuccess, onFail) {
+    if (!candidates || candidates.length === 0) {
+      if (onFail) onFail();
+      return;
+    }
+
+    let idx = 0;
+    function attempt() {
+      if (idx >= candidates.length) {
+        if (onFail) onFail();
+        return;
+      }
+      const url = encodeURI(candidates[idx++]);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const clean = removeLightBackgroundToTransparent(img);
+          onSuccess(clean);
+        } catch (e) {
+          onSuccess(url);
+        }
+      };
+      img.onerror = attempt;
+      img.src = url;
+    }
+    attempt();
+  }
+
+  function loadLegs() {
+    const statusEl = document.getElementById('legs-status');
+    const defaultLegs = [...catalog.Legs];
+    let done = 0;
+    const found = [];
+
+    legsSources.forEach(entry => {
+      tryLoadImageFromCandidates(
+        entry.files,
+        cleanImg => {
+          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg, price: entry.price });
+          done++;
+          catalog.Legs = [...found, ...defaultLegs];
+          renderLegsButtons(catalog.Legs);
+          if (currentTab === 'Legs') renderGrid();
+          if (statusEl) statusEl.textContent = `โหลดขาแล้ว ${found.length}/${legsSources.length} แบบ`;
+        },
+        () => {
+          done++;
+          if (done === legsSources.length && statusEl) {
+            statusEl.textContent = found.length > 0 ? `โหลดขาแล้ว ${found.length} แบบ` : 'ใช้แบบเริ่มต้น';
+          }
+        }
+      );
+    });
+  }
+
+  function loadTorsos() {
+    const statusEl = document.getElementById('torso-status');
+    const defaultTorsos = [...catalog.Torso];
+    let done = 0;
+    const found = [];
+
+    torsoSources.forEach(entry => {
+      tryLoadImageFromCandidates(
+        entry.files,
+        cleanImg => {
+          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg, price: entry.price });
+          done++;
+          catalog.Torso = [...found, ...defaultTorsos];
+          renderTorsoButtons(catalog.Torso);
+          if (currentTab === 'Torso') renderGrid();
+          if (statusEl) statusEl.textContent = `โหลดลำตัวแล้ว ${found.length}/${torsoSources.length} แบบ`;
+        },
+        () => {
+          done++;
+          if (done === torsoSources.length && statusEl) {
+            statusEl.textContent = found.length > 0 ? `โหลดลำตัวแล้ว ${found.length} แบบ` : 'ใช้แบบเริ่มต้น';
+          }
+        }
+      );
+    });
+  }
+
+  function loadHairs() {
+    const statusEl = document.getElementById('hair-status');
+    const baseHair = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', price: 0.00 }];
+    const entriesWithImg = hairSources.filter(h => h.files && h.files.length > 0);
+    let done = 0;
+    const found = [];
+
+    if (entriesWithImg.length === 0) {
+      if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
+      return;
+    }
+
+    entriesWithImg.forEach(entry => {
+      tryLoadImageFromCandidates(
+        entry.files,
+        cleanImg => {
+          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg, price: entry.price });
+          done++;
+          catalog.Hair = [...baseHair, ...found];
+          renderHairButtons(catalog.Hair);
+          if (currentTab === 'Hair') renderGrid();
+          if (statusEl) statusEl.textContent = `โหลดแล้ว ${found.length}/${entriesWithImg.length} ทรง`;
+        },
+        () => {
+          done++;
+          if (done === entriesWithImg.length && statusEl) {
+            statusEl.textContent = found.length > 0 ? `โหลดแล้ว ${found.length} ทรง` : 'ไม่พบรูปทรงผม';
+          }
+        }
+      );
+    });
+  }
+
+  function loadWhiteHeadsFromSheet() {
+    const statusEl = document.getElementById('head-sheet-status');
+    const sheet = new Image();
+    sheet.src = 'heads_all.png';
+
+    sheet.onload = () => {
+      try {
+        const rows = 7;
+        const cols = 8;
+        const startX = sheet.naturalWidth * 0.045;
+        const startY = sheet.naturalHeight * 0.085;
+        const gridW  = sheet.naturalWidth * 0.91;
+        const gridH  = sheet.naturalHeight * 0.83;
+        const cellW = gridW / cols;
+        const cellH = gridH / rows;
+        const loadedHeads = [];
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const canvas = document.createElement('canvas');
+            const padX = cellW * 0.06;
+            const padY = cellH * 0.03;
+            const cropX = startX + c * cellW + padX;
+            const cropY = startY + r * cellH + padY;
+            const cropW = Math.max(1, cellW - padX * 2);
+            const cropH = Math.max(1, cellH - padY * 2);
+
+            canvas.width = Math.ceil(cropW);
+            canvas.height = Math.ceil(cropH);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(sheet, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
+
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
+                d[i + 3] = 0;
+              }
+            }
+            ctx.putImageData(imgData, 0, 0);
+
+            loadedHeads.push({
+              id: `wh_${r}_${c}`,
+              name: `Head #${r * cols + c + 1}`,
+              color: 'transparent',
+              img: canvas.toDataURL('image/png'),
+              price: 0.25
+            });
+          }
+        }
+
+        if (loadedHeads.length > 0) {
+          catalog.Head = loadedHeads;
+          selected.Head = loadedHeads[0];
+          renderHeadButtons(loadedHeads);
+          if (currentTab === 'Head') renderGrid();
+          updatePreview();
+          if (statusEl) statusEl.textContent = `โหลดสำเร็จ ${loadedHeads.length} หัว`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'ตัดภาพไม่สำเร็จ';
+      }
+    };
+
+    sheet.onerror = () => {
+      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png (ใช้หัวเริ่มต้น)';
+    };
+  }
+
+  init();
+  loadLegs();
+  loadTorsos();
+  loadHairs();
+  loadWhiteHeadsFromSheet();
+</script>
+
+</body>
+</html>
