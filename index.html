@@ -33,7 +33,6 @@
       overflow: hidden;
     }
 
-    /* Left Panel */
     .left-panel {
       background: #ffffff;
       border-right: 1px solid #e2e6ec;
@@ -156,7 +155,6 @@
       flex-shrink: 0;
     }
 
-    /* Right Panel */
     .right-panel {
       background: #f3f5f8;
       display: flex;
@@ -221,14 +219,13 @@
       line-height: 0;
     }
 
-    /* ปรับระยะและสัดส่วนหัว + ทรงผมให้สมดุลกับลำตัว */
     .char-head-wrap {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       z-index: 3;
-      transform: translateY(10px); /* เลื่อนกลุ่มหัวและทรงผมลงมาชิดคอ */
+      transform: translateY(10px);
     }
 
     .char-headwear {
@@ -290,7 +287,7 @@
     .char-torso {
       width: 194px;
       height: 116px;
-      margin-top: -22px; /* ดึงลำตัวขึ้นรับกับหัวที่เลื่อนลงมา */
+      margin-top: -22px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -414,7 +411,6 @@
 <body>
 
 <div class="builder-modal">
-  <!-- Left Panel -->
   <div class="left-panel">
     <div class="tabs-bar" id="category-tabs"></div>
     <div class="catalog-scroll">
@@ -426,7 +422,6 @@
     </div>
   </div>
 
-  <!-- Right Panel -->
   <div class="right-panel">
     <div class="right-header">
       <div class="total-badge">รวม: <span id="total-price">159</span></div>
@@ -452,12 +447,11 @@
 <script>
   const FIXED_PRICE = 159;
 
-  // ค่าปรับสัดส่วนและตำแหน่งหัว + ทรงผมให้สมดุลกับลำตัว
   const HEAD_FIT_CONFIG = {
-    headOffsetY: 10,   // เลื่อนกลุ่มหัวและทรงผมลงมา (px)
-    headScale: 0.95,   // สัดส่วนขนาดหัวเทียบกับลำตัว
-    hairScale: 0.92,   // สัดส่วนขนาดทรงผมให้รับกับหัวและลำตัว
-    hairOffsetY: -16   // ตำแหน่งแนวตั้งของทรงผมเทียบกับหัว
+    headOffsetY: 10,
+    headScale: 0.95,
+    hairScale: 0.92,
+    hairOffsetY: -16
   };
 
   const fallbackHeads = [
@@ -488,130 +482,4 @@
     { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160011.png', '160011.png'] },
     { id: 'hair_6', name: 'ผมขาวปัดข้าง', files: ['Screenshot 2026-12-14 160015.png', '160015.png'] },
     { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', files: ['Screenshot 2026-12-14 160038.png', '160038.png'] },
-    { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', files: ['Screenshot 2026-12-14 160041.png', '160041.png'] },
-    { id: 'hair_9', name: 'ผมดำหน้าม้า', files: ['Screenshot 2026-12-14 160046.png', '160046.png'] },
-    { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', files: ['Screenshot 2026-12-14 160051.png', '160051.png'] }
-  ];
-
-  const catalog = {
-    Head: [...fallbackHeads],
-    Torso: torsoSources.map(t => ({ id: t.id, name: t.name, rawFiles: t.files, color: '#2b6cb0', text: 'TORSO' })),
-    Legs: legsSources.map(l => ({ id: l.id, name: l.name, rawFiles: l.files, color: '#4a5568', text: 'LEGS' })),
-    Hair: hairSources.map(h => ({ id: h.id, name: h.name, rawFiles: h.files, icon: h.icon || 'HAIR' })),
-    Headwear: [
-      { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
-      { id: 'hw1', name: 'Red Cap', color: '#d01012' },
-      { id: 'hw2', name: 'Wizard Hat', color: '#4a148c' },
-      { id: 'hw3', name: 'Construction', color: '#ff8f00' }
-    ]
-  };
-
-  const selected = {
-    Head: catalog.Head[0],
-    Torso: catalog.Torso[0],
-    Legs: catalog.Legs[0],
-    Hair: catalog.Hair[0],
-    Headwear: catalog.Headwear[0]
-  };
-
-  let currentTab = 'Head';
-  let rotation = 0;
-
-  function renderTabs() {
-    const tabsEl = document.getElementById('category-tabs');
-    if (!tabsEl) return;
-    tabsEl.innerHTML = Object.keys(catalog).map(cat => `
-      <button type="button" class="tab-pill ${cat === currentTab ? 'active' : ''}" onclick="switchTab('${cat}')">
-        ${cat}
-      </button>
-    `).join('');
-  }
-
-  function switchTab(cat) {
-    currentTab = cat;
-    renderTabs();
-    renderGrid();
-  }
-
-  function renderGrid() {
-    const gridEl = document.getElementById('parts-grid');
-    if (!gridEl) return;
-    const items = catalog[currentTab] || [];
-    const currentItem = selected[currentTab];
-
-    gridEl.innerHTML = items.map(item => {
-      const isSelected = currentItem && currentItem.id === item.id;
-      let visualHtml = '';
-
-      if (item.img) {
-        visualHtml = `<img src="${item.img}" alt="${item.name}">`;
-      } else if (item.icon) {
-        visualHtml = `<div class="part-fallback-box" style="background:#e2e8f0;color:#334155;">${item.icon}</div>`;
-      } else {
-        visualHtml = `<div class="part-fallback-box" style="background:${item.color \vert{}\vert{} '#ffd500'};color:#1e293b;">${item.text || ''}</div>`;
-      }
-
-      return `
-        <button type="button" class="part-tile ${isSelected ? 'selected' : ''}" onclick="selectPart('${item.id}')" title="${item.name}">
-          ${visualHtml}
-          <span class="part-tile-caption">${item.name}</span>
-        </button>
-      `;
-    }).join('');
-  }
-
-  function selectPart(id) {
-    const item = (catalog[currentTab] || []).find(i => i.id === id);
-    if (!item) return;
-    selected[currentTab] = item;
-    renderGrid();
-    updatePreview();
-  }
-
-  function updatePreview() {
-    const priceEl = document.getElementById('total-price');
-    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
-
-    const headWrapEl = document.querySelector('.char-head-wrap');
-    if (headWrapEl) {
-      headWrapEl.style.transform = `translateY(${HEAD_FIT_CONFIG.headOffsetY}px)`; }  const headEl = document.getElementById('view-head'); if (headEl && selected.Head) { headEl.style.transform = `scale(${HEAD_FIT_CONFIG.headScale})`;
-      headEl.style.transformOrigin = 'center bottom';
-      if (selected.Head.img) {
-        headEl.style.background = 'transparent';
-        headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
-      } else {
-        headEl.style.background = selected.Head.color || '#ffd500';
-        headEl.textContent = selected.Head.text || '^_^';
-      }
-    }
-
-    const hairEl = document.getElementById('view-hair');
-    if (hairEl) {
-      hairEl.style.top = `${HEAD_FIT_CONFIG.hairOffsetY}px`; hairEl.style.transform = `translateX(-50\%) scale(${HEAD_FIT_CONFIG.hairScale})`;
-      hairEl.style.transformOrigin = 'center bottom';
-
-      if (selected.Hair && selected.Hair.img) {
-        hairEl.style.display = 'flex';
-        hairEl.innerHTML = `<img src="${selected.Hair.img}" alt="${selected.Hair.name}">`;
-      } else {
-        hairEl.style.display = 'none';
-        hairEl.innerHTML = '';
-      }
-    }
-
-    const headwearEl = document.getElementById('view-headwear');
-    if (headwearEl) {
-      if (selected.Headwear && selected.Headwear.id !== 'hw0' && selected.Headwear.color) {
-        headwearEl.style.display = 'flex';
-        headwearEl.innerHTML = `<div style="width:66px;height:28px;border-radius:14px 14px 4px 4px;background:${selected.Headwear.color};"></div>`;
-      } else {
-        headwearEl.style.display = 'none';
-        headwearEl.innerHTML = '';
-      }
-    }
-
-    const torsoEl = document.getElementById('view-torso');
-    if (torsoEl && selected.Torso) {
-      if (selected.Torso.img) {
-        torsoEl.style.background = 'transparent';
-        torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso
+    
