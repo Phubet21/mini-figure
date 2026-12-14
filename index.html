@@ -448,18 +448,24 @@
   var FIXED_PRICE = 159;
   var CATEGORIES = ['Head', 'Torso', 'Legs', 'Hair', 'Headwear'];
 
+  // ตั้งค่าโฟลเดอร์ของแต่ละหมวด (เช่น '' สำหรับ root หรือ 'faces/' ถ้าอยู่ในโฟลเดอร์)
+  var PATH_PREFIX = {
+    Head: '',
+    Torso: '',
+    Legs: '',
+    Hair: ''
+  };
+
   function pad2(n) {
     return n < 10 ? '0' + n : String(n);
   }
 
-  function makeCandidates(folders, filename) {
-    var list = [filename, './' + filename];
-    for (var i = 0; i < folders.length; i++) {
-      var f = folders[i];
-      list.push(f + '/' + filename);
-      list.push('./' + f + '/' + filename);
+  function getPartUrl(catKey, filename) {
+    var prefix = PATH_PREFIX[catKey] || '';
+    if (prefix && !prefix.endsWith('/')) {
+      prefix += '/';
     }
-    return list;
+    return encodeURI(prefix + filename);
   }
 
   function buildFaceCatalog() {
@@ -467,14 +473,13 @@
     var rows = 7;
     var cols = 8;
     var index = 1;
-    var folders = ['faces', 'Faces', 'head', 'Head', '56_faces_3d_no_bg', 'face'];
     for (var r = 1; r <= rows; r++) {
       for (var c = 1; c <= cols; c++) {
         var fname = 'face_' + pad2(index) + '_row' + r + '_col' + c + '_3d.png';
         list.push({
           id: 'face_' + index,
           name: 'Face #' + index,
-          files: makeCandidates(folders, fname),
+          img: getPartUrl('Head', fname),
           color: '#ffd500',
           text: '^_^'
         });
@@ -485,7 +490,6 @@
   }
 
   function buildTorsoCatalog() {
-    var folders = ['torsos', 'Torsos', 'torso', 'Torso', '12_torsos_split'];
     var torsoDefs = [
       { code: 'torso_01_red.png', name: 'ลำตัวแดง', color: '#dc2626' },
       { code: 'torso_02_blue.png', name: 'ลำตัวน้ำเงิน', color: '#2563eb' },
@@ -507,7 +511,7 @@
       list.push({
         id: 'torso_' + (i + 1),
         name: item.name,
-        files: makeCandidates(folders, item.code),
+        img: getPartUrl('Torso', item.code),
         color: item.color,
         text: 'TORSO'
       });
@@ -516,7 +520,6 @@
   }
 
   function buildLegsCatalog() {
-    var folders = ['legs', 'Legs', 'leg', 'Leg'];
     var legDefs = [
       { code: 'legs_01_red.png', name: 'ขาแดง', color: '#dc2626' },
       { code: 'legs_02_blue.png', name: 'ขาน้ำเงิน', color: '#2563eb' },
@@ -538,7 +541,7 @@
       list.push({
         id: 'leg_' + (i + 1),
         name: item.name,
-        files: makeCandidates(folders, item.code),
+        img: getPartUrl('Legs', item.code),
         color: item.color,
         text: 'LEGS'
       });
@@ -547,9 +550,8 @@
   }
 
   function buildHairCatalog() {
-    var folders = ['hair', 'Hair', '46_hairstyles_no_head_flat-v10'];
     var list = [
-      { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' }
+      { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }
     ];
     for (var i = 1; i <= 46; i++) {
       var setName = i <= 24 ? 'set1' : 'set2';
@@ -557,7 +559,7 @@
       list.push({
         id: 'hair_' + i,
         name: 'Hair #' + i + ' (' + setName + ')',
-        files: makeCandidates(folders, fname),
+        img: getPartUrl('Hair', fname),
         icon: 'HAIR'
       });
     }
@@ -582,217 +584,3 @@
     Torso: catalog.Torso[0],
     Legs: catalog.Legs[0],
     Hair: catalog.Hair[0],
-    Headwear: catalog.Headwear[0]
-  };
-
-  var currentTab = 'Head';
-  var rotation = 0;
-
-  function renderTabs() {
-    var tabsEl = document.getElementById('category-tabs');
-    if (!tabsEl) return;
-    tabsEl.innerHTML = '';
-
-    for (var i = 0; i < CATEGORIES.length; i++) {
-      (function (cat) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'tab-pill' + (cat === currentTab ? ' active' : '');
-        btn.textContent = cat;
-        btn.onclick = function () {
-          currentTab = cat;
-          renderTabs();
-          renderGrid();
-        };
-        tabsEl.appendChild(btn);
-      })(CATEGORIES[i]);
-    }
-  }
-
-  function renderGrid() {
-    var gridEl = document.getElementById('parts-grid');
-    if (!gridEl) return;
-    gridEl.innerHTML = '';
-
-    var items = catalog[currentTab] || [];
-    var currentItem = selected[currentTab];
-
-    for (var i = 0; i < items.length; i++) {
-      (function (item) {
-        var isSel = currentItem && currentItem.id === item.id;
-        var tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'part-tile' + (isSel ? ' selected' : '');
-        tile.title = item.name;
-
-        if (item.img) {
-          var imgEl = document.createElement('img');
-          imgEl.src = item.img;
-          imgEl.alt = item.name;
-          tile.appendChild(imgEl);
-        } else if (item.icon) {
-          var iconBox = document.createElement('div');
-          iconBox.className = 'part-fallback-box';
-          iconBox.style.background = '#e2e8f0';
-          iconBox.style.color = '#334155';
-          iconBox.textContent = item.icon;
-          tile.appendChild(iconBox);
-        } else {
-          var colorBox = document.createElement('div');
-          colorBox.className = 'part-fallback-box';
-          colorBox.style.background = item.color || '#ffd500';
-          colorBox.style.color = '#ffffff';
-          colorBox.textContent = item.text || '';
-          tile.appendChild(colorBox);
-        }
-
-        var cap = document.createElement('span');
-        cap.className = 'part-tile-caption';
-        cap.textContent = item.name;
-        tile.appendChild(cap);
-
-        tile.onclick = function () {
-          selected[currentTab] = item;
-          renderGrid();
-          updatePreview();
-        };
-
-        gridEl.appendChild(tile);
-      })(items[i]);
-    }
-  }
-
-  function updatePreview() {
-    var priceEl = document.getElementById('total-price');
-    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
-
-    var headEl = document.getElementById('view-head');
-    if (headEl && selected.Head) {
-      if (selected.Head.img) {
-        headEl.style.background = 'transparent';
-        headEl.innerHTML = '<img src="' + selected.Head.img + '" alt="' + selected.Head.name + '">';
-      } else {
-        headEl.style.background = selected.Head.color || '#ffd500';
-        headEl.textContent = selected.Head.text || '^_^';
-      }
-    }
-
-    var hairEl = document.getElementById('view-hair');
-    if (hairEl) {
-      if (selected.Hair && selected.Hair.img) {
-        hairEl.style.display = 'flex';
-        hairEl.innerHTML = '<img src="' + selected.Hair.img + '" alt="' + selected.Hair.name + '">';
-      } else {
-        hairEl.style.display = 'none';
-        hairEl.innerHTML = '';
-      }
-    }
-
-    var headwearEl = document.getElementById('view-headwear');
-    if (headwearEl) {
-      if (selected.Headwear && selected.Headwear.id !== 'hw0' && selected.Headwear.color) {
-        headwearEl.style.display = 'flex';
-        headwearEl.innerHTML = '<div style="width:66px;height:28px;border-radius:14px 14px 4px 4px;background:' + selected.Headwear.color + ';"></div>';
-      } else {
-        headwearEl.style.display = 'none';
-        headwearEl.innerHTML = '';
-      }
-    }
-
-    var torsoEl = document.getElementById('view-torso');
-    if (torsoEl && selected.Torso) {
-      if (selected.Torso.img) {
-        torsoEl.innerHTML = '<img src="' + selected.Torso.img + '" alt="' + selected.Torso.name + '">';
-      } else {
-        torsoEl.innerHTML = '<div style="width:92px;height:78px;border-radius:10px;background:' + (selected.Torso.color || '#2563eb') + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' + selected.Torso.name + '</div>';
-      }
-    }
-
-    var legsEl = document.getElementById('view-legs');
-    if (legsEl && selected.Legs) {
-      if (selected.Legs.img) {
-        legsEl.innerHTML = '<img src="' + selected.Legs.img + '" alt="' + selected.Legs.name + '">';
-      } else {
-        legsEl.innerHTML = '<div style="width:76px;height:82px;border-radius:8px;background:' + (selected.Legs.color || '#4a5568') + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' + selected.Legs.name + '</div>';
-      }
-    }
-  }
-
-  function tryLoadPartImg(files, onDone) {
-    if (!files || !files.length) return;
-    var idx = 0;
-    function step() {
-      if (idx >= files.length) return;
-      var url = encodeURI(files[idx++]);
-      var img = new Image();
-      img.onload = function () {
-        onDone(url);
-      };
-      img.onerror = step;
-      img.src = url;
-    }
-    step();
-  }
-
-  function loadCategoryImages(catKey) {
-    var list = catalog[catKey] || [];
-    for (var i = 0; i < list.length; i++) {
-      (function (item) {
-        if (!item.files || !item.files.length) return;
-        tryLoadPartImg(item.files, function (validUrl) {
-          item.img = validUrl;
-          if (currentTab === catKey) renderGrid();
-          if (selected[catKey] && selected[catKey].id === item.id) {
-            updatePreview();
-          }
-        });
-      })(list[i]);
-    }
-  }
-
-  function startApp() {
-    var statusEl = document.getElementById('sheet-status');
-    if (statusEl) {
-      statusEl.textContent = 'Head 56 · Torso 12 · Legs 12 · Hair 46';
-    }
-
-    var btnRotate = document.getElementById('btn-rotate');
-    if (btnRotate) {
-      btnRotate.onclick = function () {
-        rotation = rotation === 0 ? 180 : 0;
-        var stage = document.getElementById('minifig-stage');
-        if (stage) stage.style.transform = 'scaleX(' + (rotation === 180 ? -1 : 1) + ')';
-      };
-    }
-
-    var btnSave = document.getElementById('btn-save');
-    if (btnSave) {
-      btnSave.onclick = function () {
-        var lines = [];
-        for (var i = 0; i < CATEGORIES.length; i++) {
-          var k = CATEGORIES[i];
-          if (selected[k]) lines.push('- ' + k + ': ' + selected[k].name);
-        }
-        alert('บันทึกตัวละครสำเร็จ!\n\n' + lines.join('\n') + '\n\nราคา: ตัวละ ' + FIXED_PRICE);
-      };
-    }
-
-    renderTabs();
-    renderGrid();
-    updatePreview();
-    loadCategoryImages('Head');
-    loadCategoryImages('Torso');
-    loadCategoryImages('Legs');
-    loadCategoryImages('Hair');
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startApp);
-  } else {
-    startApp();
-  }
-})();
-</script>
-
-</body>
-</html>
