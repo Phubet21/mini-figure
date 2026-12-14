@@ -40,11 +40,11 @@
     .part-headwear { height: 22px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 5; }
     .part-hair {
       position: absolute;
-      top: -2px;
+      top: -6px;
       left: 50%;
       transform: translateX(-50%);
-      width: 48px;
-      height: 32px;
+      width: 52px;
+      height: 38px;
       pointer-events: none;
       z-index: 4;
       display: none;
@@ -55,8 +55,8 @@
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .part-head {
-      width: 40px; height: 38px; border-radius: 8px; display: flex;
-      align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
+      width: 32px; height: 30px; border-radius: 8px; display: flex;
+      align-items: center; justify-content: center; font-size: 13px; font-weight: bold;
       overflow: hidden; position: relative; z-index: 2;
     }
     .part-head img {
@@ -64,7 +64,7 @@
     }
     .part-torso-row {
       display: flex; align-items: center; justify-content: center;
-      position: relative; z-index: 2; margin-top: -4px;
+      position: relative; z-index: 2; margin-top: -5px;
     }
     .part-torso {
       width: 96px; height: 58px; border-radius: 6px 6px 2px 2px;
@@ -73,11 +73,6 @@
     }
     .part-torso img {
       width: 100%; height: 100%; object-fit: contain; display: block;
-    }
-    .part-acc {
-      width: 28px; height: 28px; border-radius: 50%; background: #e0e0e0;
-      display: flex; align-items: center; justify-content: center; font-size: 16px;
-      margin: 0 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
     }
     .part-legs {
       width: 58px; height: 56px; border-radius: 0 0 4px 4px; margin-top: -3px;
@@ -124,8 +119,7 @@
     .part-swatch img {
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
-    .part-name { font-size: 12px; color: #333; margin-bottom: 4px; }
-    .part-price { font-size: 12px; font-weight: bold; color: #666; }
+    .part-name { font-size: 12px; color: #333; }
 
     /* Picker Sections */
     .picker-section {
@@ -171,7 +165,7 @@
 <div class="app-container">
   <!-- Header -->
   <div class="header">
-    <div class="price-display">รวม: $<span id="total-price">0.00</span></div>
+    <div class="price-display">รวม: <span id="total-price">159</span></div>
     <button class="save-btn" onclick="saveMinifigure()">Save</button>
   </div>
 
@@ -184,9 +178,7 @@
         <div class="part-head" id="view-head">^_^</div>
       </div>
       <div class="part-torso-row">
-        <div class="part-acc" id="view-acc1"></div>
         <div class="part-torso" id="view-torso"></div>
-        <div class="part-acc" id="view-acc2"></div>
       </div>
       <div class="part-legs" id="view-legs"></div>
     </div>
@@ -237,70 +229,60 @@
 </div>
 
 <script>
+  const FIXED_PRICE = 159;
+
   const fallbackHeads = [
-    { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^', price: 0.19 }
+    { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^' }
   ];
 
   const legsSources = [
-    { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'], price: 0.42 },
-    { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'], price: 0.42 },
-    { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', files: ['Screenshot 2026-12-14 155840.png', '155840.png'], price: 0.44 }
+    { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'] },
+    { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'] },
+    { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', files: ['Screenshot 2026-12-14 155840.png', '155840.png'] }
   ];
 
   const torsoSources = [
-    { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', files: ['Screenshot 2026-12-14 155853.png', '155853.png'], price: 0.63 },
-    { id: 'torso_red', name: 'ลำตัวแดง', files: ['Screenshot 2026-12-14 155905.png', '155905.png'], price: 0.63 },
-    { id: 'torso_green', name: 'ลำตัวเขียว', files: ['Screenshot 2026-12-14 155920.png', '155920.png'], price: 0.63 }
+    { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', files: ['Screenshot 2026-12-14 155853.png', '155853.png'] },
+    { id: 'torso_red', name: 'ลำตัวแดง', files: ['Screenshot 2026-12-14 155905.png', '155905.png'] },
+    { id: 'torso_green', name: 'ลำตัวเขียว', files: ['Screenshot 2026-12-14 155920.png', '155920.png'] }
   ];
 
   const hairSources = [
-    { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], price: 0.00 },
-    { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'], price: 0.35 },
-    { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'], price: 0.35 },
-    { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'], price: 0.35 },
-    { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160008.png', '160008.png'], price: 0.35 },
-    { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160011.png', '160011.png'], price: 0.35 },
-    { id: 'hair_6', name: 'ผมขาวปัดข้าง', files: ['Screenshot 2026-12-14 160015.png', '160015.png'], price: 0.35 },
-    { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', files: ['Screenshot 2026-12-14 160038.png', '160038.png'], price: 0.38 },
-    { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', files: ['Screenshot 2026-12-14 160041.png', '160041.png'], price: 0.38 },
-    { id: 'hair_9', name: 'ผมดำหน้าม้า', files: ['Screenshot 2026-12-14 160046.png', '160046.png'], price: 0.35 },
-    { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', files: ['Screenshot 2026-12-14 160051.png', '160051.png'], price: 0.40 }
+    { id: 'hair_none', name: 'ไม่ใส่ผม', files: [] },
+    { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'] },
+    { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'] },
+    { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'] },
+    { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160008.png', '160008.png'] },
+    { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160011.png', '160011.png'] },
+    { id: 'hair_6', name: 'ผมขาวปัดข้าง', files: ['Screenshot 2026-12-14 160015.png', '160015.png'] },
+    { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', files: ['Screenshot 2026-12-14 160038.png', '160038.png'] },
+    { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', files: ['Screenshot 2026-12-14 160041.png', '160041.png'] },
+    { id: 'hair_9', name: 'ผมดำหน้าม้า', files: ['Screenshot 2026-12-14 160046.png', '160046.png'] },
+    { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', files: ['Screenshot 2026-12-14 160051.png', '160051.png'] }
   ];
 
   const catalog = {
     Head: [...fallbackHeads],
     Hair: [
-      { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', price: 0.00 }
+      { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }
     ],
     Torso: [
-      { id: 't1', name: 'White Tee', color: '#e5e5e5', text: '', price: 0.48 },
-      { id: 't2', name: 'Blue Jacket', color: '#006db7', text: 'ZIP', price: 0.63 },
-      { id: 't3', name: 'Red Hoodie', color: '#d01012', text: 'LEGO', price: 0.63 },
-      { id: 't4', name: 'Space Suit', color: '#222222', text: '★', price: 0.81 }
+      { id: 't1', name: 'White Tee', color: '#e5e5e5', text: '' },
+      { id: 't2', name: 'Blue Jacket', color: '#006db7', text: 'ZIP' },
+      { id: 't3', name: 'Red Hoodie', color: '#d01012', text: 'LEGO' },
+      { id: 't4', name: 'Space Suit', color: '#222222', text: '★' }
     ],
     Legs: [
-      { id: 'l1', name: 'White Pants', color: '#e5e5e5', price: 0.38 },
-      { id: 'l2', name: 'Blue Jeans', color: '#1b4f72', price: 0.44 },
-      { id: 'l3', name: 'Black Pants', color: '#222222', price: 0.38 },
-      { id: 'l4', name: 'Green Cargo', color: '#2e7d32', price: 0.50 }
+      { id: 'l1', name: 'White Pants', color: '#e5e5e5' },
+      { id: 'l2', name: 'Blue Jeans', color: '#1b4f72' },
+      { id: 'l3', name: 'Black Pants', color: '#222222' },
+      { id: 'l4', name: 'Green Cargo', color: '#2e7d32' }
     ],
     Headwear: [
-      { id: 'hw0', name: 'None', color: 'transparent', price: 0.00 },
-      { id: 'hw1', name: 'Red Cap', color: '#d01012', price: 0.28 },
-      { id: 'hw2', name: 'Wizard Hat', color: '#4a148c', price: 0.69 },
-      { id: 'hw3', name: 'Construction', color: '#ff8f00', price: 0.31 }
-    ],
-    'Accessory 1': [
-      { id: 'a1_0', name: 'None', icon: '', price: 0.00 },
-      { id: 'a1_1', name: 'Gold Star', icon: '⭐', price: 0.13 },
-      { id: 'a1_2', name: 'Coffee Mug', icon: '☕', price: 0.15 },
-      { id: 'a1_3', name: 'Magic Wand', icon: '🪄', price: 0.25 }
-    ],
-    'Accessory 2': [
-      { id: 'a2_0', name: 'None', icon: '', price: 0.00 },
-      { id: 'a2_1', name: 'Ruby Gem', icon: '💎', price: 0.13 },
-      { id: 'a2_2', name: 'Shield', icon: '🛡️', price: 0.42 },
-      { id: 'a2_3', name: 'Camera', icon: '📷', price: 0.39 }
+      { id: 'hw0', name: 'None', color: 'transparent' },
+      { id: 'hw1', name: 'Red Cap', color: '#d01012' },
+      { id: 'hw2', name: 'Wizard Hat', color: '#4a148c' },
+      { id: 'hw3', name: 'Construction', color: '#ff8f00' }
     ]
   };
 
@@ -309,9 +291,7 @@
     Hair: catalog.Hair[0],
     Torso: catalog.Torso[0],
     Legs: catalog.Legs[0],
-    Headwear: catalog.Headwear[0],
-    'Accessory 1': catalog['Accessory 1'][0],
-    'Accessory 2': catalog['Accessory 2'][0]
+    Headwear: catalog.Headwear[0]
   };
 
   let currentTab = 'Head';
@@ -360,7 +340,6 @@
         <div class="part-card ${isSelected ? 'selected' : ''}" onclick="selectPart('${item.id}')">
           <div class="part-swatch" style="${swatchStyle}">${content}</div>
           <div class="part-name">${item.name}</div>
-          <div class="part-price">$${Number(item.price || 0).toFixed(2)}</div>
         </div>
       `;
     }).join('');
@@ -398,6 +377,9 @@
     if (hairEl) {
       if (selected.Hair && selected.Hair.img) {
         hairEl.style.display = 'flex';
+        hairEl.style.width = '52px';
+        hairEl.style.height = '38px';
+        hairEl.style.top = '-6px';
         hairEl.innerHTML = `<img src="${selected.Hair.img}" alt="${selected.Hair.name}">`;
       } else {
         hairEl.style.display = 'none';
@@ -409,14 +391,14 @@
     if (selected.Head.img) {
       headEl.style.backgroundColor = 'transparent';
       headEl.style.boxShadow = 'none';
-      headEl.style.width = '40px';
-      headEl.style.height = '38px';
+      headEl.style.width = '32px';
+      headEl.style.height = '30px';
       headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
     } else {
       headEl.style.backgroundColor = selected.Head.color || '#ffd500';
       headEl.style.boxShadow = 'inset 0 -3px 0 rgba(0,0,0,0.1)';
-      headEl.style.width = '40px';
-      headEl.style.height = '38px';
+      headEl.style.width = '32px';
+      headEl.style.height = '30px';
       headEl.textContent = selected.Head.text || '';
     }
 
@@ -448,16 +430,7 @@
       }
     }
 
-    const acc1El = document.getElementById('view-acc1');
-    acc1El.textContent = selected['Accessory 1'].icon || '';
-    acc1El.style.visibility = selected['Accessory 1'].icon ? 'visible' : 'hidden';
-
-    const acc2El = document.getElementById('view-acc2');
-    acc2El.textContent = selected['Accessory 2'].icon || '';
-    acc2El.style.visibility = selected['Accessory 2'].icon ? 'visible' : 'hidden';
-
-    const total = Object.values(selected).reduce((sum, item) => sum + Number(item.price || 0), 0);
-    document.getElementById('total-price').textContent = total.toFixed(2);
+    document.getElementById('total-price').textContent = String(FIXED_PRICE);
   }
 
   function rotateFigure() {
@@ -467,10 +440,9 @@
 
   function saveMinifigure() {
     const summary = Object.entries(selected)
-      .map(([part, item]) => `- ${part}: ${item.name} ($${Number(item.price || 0).toFixed(2)})`)
+      .map(([part, item]) => `- ${part}: ${item.name}`)
       .join('\n');
-    const total = document.getElementById('total-price').textContent;
-    alert(`บันทึกตัวละครสำเร็จ!\n\nรายละเอียด:\n${summary}\n\nราคารวม: $${total}`);
+    alert(`บันทึกตัวละครสำเร็จ!\n\nรายละเอียด:\n${summary}\n\nราคา: ตัวละ ${FIXED_PRICE}`);
   }
 
   function renderHeadButtons(heads) {
@@ -692,7 +664,7 @@
       tryLoadImageFromCandidates(
         entry.files,
         cleanImg => {
-          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg, price: entry.price });
+          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg });
           done++;
           catalog.Legs = [...found, ...defaultLegs];
           renderLegsButtons(catalog.Legs);
@@ -719,7 +691,7 @@
       tryLoadImageFromCandidates(
         entry.files,
         cleanImg => {
-          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg, price: entry.price });
+          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg });
           done++;
           catalog.Torso = [...found, ...defaultTorsos];
           renderTorsoButtons(catalog.Torso);
@@ -738,7 +710,7 @@
 
   function loadHairs() {
     const statusEl = document.getElementById('hair-status');
-    const baseHair = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', price: 0.00 }];
+    const baseHair = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }];
     const entriesWithImg = hairSources.filter(h => h.files && h.files.length > 0);
     let done = 0;
     const found = [];
@@ -750,100 +722,4 @@
 
     entriesWithImg.forEach(entry => {
       tryLoadImageFromCandidates(
-        entry.files,
-        cleanImg => {
-          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg, price: entry.price });
-          done++;
-          catalog.Hair = [...baseHair, ...found];
-          renderHairButtons(catalog.Hair);
-          if (currentTab === 'Hair') renderGrid();
-          if (statusEl) statusEl.textContent = `โหลดแล้ว ${found.length}/${entriesWithImg.length} ทรง`;
-        },
-        () => {
-          done++;
-          if (done === entriesWithImg.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดแล้ว ${found.length} ทรง` : 'ไม่พบรูปทรงผม';
-          }
-        }
-      );
-    });
-  }
-
-  function loadWhiteHeadsFromSheet() {
-    const statusEl = document.getElementById('head-sheet-status');
-    const sheet = new Image();
-    sheet.src = 'heads_all.png';
-
-    sheet.onload = () => {
-      try {
-        const rows = 7;
-        const cols = 8;
-        const startX = sheet.naturalWidth * 0.045;
-        const startY = sheet.naturalHeight * 0.085;
-        const gridW  = sheet.naturalWidth * 0.91;
-        const gridH  = sheet.naturalHeight * 0.83;
-        const cellW = gridW / cols;
-        const cellH = gridH / rows;
-        const loadedHeads = [];
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const canvas = document.createElement('canvas');
-            const padX = cellW * 0.06;
-            const padY = cellH * 0.03;
-            const cropX = startX + c * cellW + padX;
-            const cropY = startY + r * cellH + padY;
-            const cropW = Math.max(1, cellW - padX * 2);
-            const cropH = Math.max(1, cellH - padY * 2);
-
-            canvas.width = Math.ceil(cropW);
-            canvas.height = Math.ceil(cropH);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(sheet, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
-
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const d = imgData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
-                d[i + 3] = 0;
-              }
-            }
-            ctx.putImageData(imgData, 0, 0);
-
-            loadedHeads.push({
-              id: `wh_${r}_${c}`,
-              name: `Head #${r * cols + c + 1}`,
-              color: 'transparent',
-              img: canvas.toDataURL('image/png'),
-              price: 0.25
-            });
-          }
-        }
-
-        if (loadedHeads.length > 0) {
-          catalog.Head = loadedHeads;
-          selected.Head = loadedHeads[0];
-          renderHeadButtons(loadedHeads);
-          if (currentTab === 'Head') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = `โหลดสำเร็จ ${loadedHeads.length} หัว`;
-        }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'ตัดภาพไม่สำเร็จ';
-      }
-    };
-
-    sheet.onerror = () => {
-      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png (ใช้หัวเริ่มต้น)';
-    };
-  }
-
-  init();
-  loadLegs();
-  loadTorsos();
-  loadHairs();
-  loadWhiteHeadsFromSheet();
-</script>
-
-</body>
-</html>
+        entry
