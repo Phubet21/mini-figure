@@ -190,7 +190,7 @@
       'hair_only_45_set2.png', 'hair_only_46_set2.png'
     ];
     var colors = ['#1f2937', '#78350f', '#eab308', '#b45309', '#9ca3af', '#4b5563'];
-    var list = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', color: 'transparent' }];
+    var list = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: 'x', color: 'transparent' }];
     for (var i = 0; i < hairFiles.length; i++) {
       var num = i + 1;
       var setLabel = num <= 24 ? 'set1' : 'set2';
@@ -211,7 +211,7 @@
     Legs: buildLegs(),
     Hair: buildHair(),
     Headwear: [
-      { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
+      { id: 'hw0', name: 'None', color: 'transparent', icon: 'x' },
       { id: 'hw1', name: 'Red Cap', color: '#d01012' },
       { id: 'hw2', name: 'Wizard Hat', color: '#4a148c' },
       { id: 'hw3', name: 'Construction', color: '#ff8f00' }
@@ -265,82 +265,4 @@
     if (!gridEl) return;
     gridEl.innerHTML = '';
     var items = catalog[currentTab] || [];
-    var currentItem = selected[currentTab];
-
-    for (var i = 0; i < items.length; i++) {
-      (function (item) {
-        var tile = document.createElement('button');
-        tile.type = 'button';
-        tile.className = 'part-tile' + (currentItem && currentItem.id === item.id ? ' selected' : '');
-        tile.title = item.name;
-
-        var cap = document.createElement('span');
-        cap.className = 'part-tile-caption';
-        cap.textContent = item.name;
-
-        if (item.img && !item.failed) {
-          var img = document.createElement('img');
-          img.src = item.img;
-          img.alt = item.name;
-          img.onerror = function () {
-            item.failed = true;
-            if (img.parentNode) img.parentNode.removeChild(img);
-            tile.insertBefore(makeFallbackNode(item), cap);
-            if (selected[currentTab] && selected[currentTab].id === item.id) {
-              updatePreview();
-            }
-          };
-          tile.appendChild(img);
-        } else {
-          tile.appendChild(makeFallbackNode(item));
-        }
-
-        tile.appendChild(cap);
-        tile.onclick = function () { selected[currentTab] = item; renderGrid(); updatePreview(); };
-        gridEl.appendChild(tile);
-      })(items[i]);
-    }
-  }
-
-  function setSlotImg(el, item, fallbackHtml) {
-    if (!el) return;
-    if (item && item.img && !item.failed) {
-      el.innerHTML = '';
-      var img = document.createElement('img');
-      img.src = item.img;
-      img.alt = item.name;
-      img.onerror = function () {
-        item.failed = true;
-        el.innerHTML = fallbackHtml;
-      };
-      el.appendChild(img);
-    } else {
-      el.innerHTML = fallbackHtml;
-    }
-  }
-
-  function updatePreview() {
-    var priceEl = document.getElementById('total-price');
-    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
-
-    var headEl = document.getElementById('view-head');
-    if (headEl && selected.Head) {
-      var hFb = '<div style="width:100%;height:100%;border-radius:14px;background:' +
-        (selected.Head.color || '#ffd500') +
-        ';color:#1e293b;display:flex;align-items:center;justify-content:center;">' +
-        (selected.Head.text || '^_^') + '</div>';
-      setSlotImg(headEl, selected.Head, hFb);
-    }
-
-    var hairEl = document.getElementById('view-hair');
-    if (hairEl) {
-      if (selected.Hair && selected.Hair.id !== 'hair_none' && selected.Hair.img && !selected.Hair.failed) {
-        hairEl.style.display = 'flex';
-        setSlotImg(hairEl, selected.Hair, '');
-      } else {
-        hairEl.style.display = 'none';
-        hairEl.innerHTML = '';
-      }
-    }
-
-    var hwEl = document.getElementById('view-head
+    var currentItem = selected[current
