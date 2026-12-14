@@ -33,7 +33,7 @@
       overflow: hidden;
     }
 
-    /* Left Panel: Tabs + Grid */
+    /* Left Panel */
     .left-panel {
       background: #ffffff;
       border-right: 1px solid #e2e6ec;
@@ -104,7 +104,6 @@
       align-items: center;
       justify-content: center;
       transition: all 0.15s ease;
-      position: relative;
     }
 
     .part-tile:hover {
@@ -157,7 +156,7 @@
       flex-shrink: 0;
     }
 
-    /* Right Panel: Preview + Top Actions */
+    /* Right Panel */
     .right-panel {
       background: #f3f5f8;
       display: flex;
@@ -185,12 +184,6 @@
       padding: 8px 16px;
       border-radius: 999px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    }
-
-    .action-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .save-action-btn {
@@ -412,257 +405,5 @@
 <div class="builder-modal">
   <!-- Left Panel -->
   <div class="left-panel">
-    <div class="tabs-bar" id="category-tabs"></div>
-    <div class="catalog-scroll">
-      <div class="parts-grid" id="parts-grid"></div>
-    </div>
-    <div class="status-note">
-      <span id="sheet-status">กำลังโหลดหัว 56 แบบ...</span>
-      <span id="parts-status">กำลังโหลดชิ้นส่วน...</span>
-    </div>
-  </div>
-
-  <!-- Right Panel -->
-  <div class="right-panel">
-    <div class="right-header">
-      <div class="total-badge">รวม: <span id="total-price">159</span></div>
-      <div class="action-group">
-        <button type="button" class="save-action-btn" onclick="saveMinifigure()">Save</button>
-      </div>
-    </div>
-
-    <div class="stage-wrapper">
-      <div class="minifig-character" id="minifig-stage">
-        <div class="char-head-wrap">
-          <div class="char-headwear" id="view-headwear"></div>
-          <div class="char-hair" id="view-hair"></div>
-          <div class="char-head" id="view-head">^_^</div>
-        </div>
-        <div class="char-torso" id="view-torso"></div>
-        <div class="char-legs" id="view-legs"></div>
-      </div>
-    </div>
-
-    <button type="button" class="rotate-pill-btn" onclick="rotateFigure()">↻ Rotate</button>
-  </div>
-</div>
-
-<script>
-  const FIXED_PRICE = 159;
-
-  const fallbackHeads = [
-    { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^' }
-  ];
-
-  const legsSources = [
-    { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'] },
-    { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'] },
-    { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', files: ['Screenshot 2026-12-14 155840.png', '155840.png'] }
-  ];
-
-  const torsoSources = [
-    { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', files: ['Screenshot 2026-12-14 155853.png', '155853.png'] },
-    { id: 'torso_red', name: 'ลำตัวแดง', files: ['Screenshot 2026-12-14 155905.png', '155905.png'] },
-    { id: 'torso_green', name: 'ลำตัวเขียว', files: ['Screenshot 2026-12-14 155920.png', '155920.png'] }
-  ];
-
-  const hairSources = [
-    { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' },
-    { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'] },
-    { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'] },
-    { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'] },
-    { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160008.png', '160008.png'] },
-    { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160011.png', '160011.png'] },
-    { id: 'hair_6', name: 'ผมขาวปัดข้าง', files: ['Screenshot 2026-12-14 160015.png', '160015.png'] },
-    { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', files: ['Screenshot 2026-12-14 160038.png', '160038.png'] },
-    { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', files: ['Screenshot 2026-12-14 160041.png', '160041.png'] },
-    { id: 'hair_9', name: 'ผมดำหน้าม้า', files: ['Screenshot 2026-12-14 160046.png', '160046.png'] },
-    { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', files: ['Screenshot 2026-12-14 160051.png', '160051.png'] }
-  ];
-
-  const catalog = {
-    Head: [...fallbackHeads],
-    Torso: [],
-    Legs: [],
-    Hair: [
-      { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }
-    ],
-    Headwear: [
-      { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
-      { id: 'hw1', name: 'Red Cap', color: '#d01012' },
-      { id: 'hw2', name: 'Wizard Hat', color: '#4a148c' },
-      { id: 'hw3', name: 'Construction', color: '#ff8f00' }
-    ]
-  };
-
-  const selected = {
-    Head: catalog.Head[0],
-    Torso: null,
-    Legs: null,
-    Hair: catalog.Hair[0],
-    Headwear: catalog.Headwear[0]
-  };
-
-  let currentTab = 'Torso';
-  let rotation = 0;
-
-  function safeRun(fn) {
-    try {
-      fn();
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
-  function init() {
-    renderTabs();
-    renderGrid();
-    updatePreview();
-  }
-
-  function renderTabs() {
-    const tabsEl = document.getElementById('category-tabs');
-    if (!tabsEl) return;
-    tabsEl.innerHTML = Object.keys(catalog).map(cat => `
-      <button type="button" class="tab-pill ${cat === currentTab ? 'active' : ''}" onclick="switchTab('${cat}')">
-        ${cat}
-      </button>
-    `).join('');
-  }
-
-  function switchTab(cat) {
-    currentTab = cat;
-    renderTabs();
-    renderGrid();
-  }
-
-  function renderGrid() {
-    const gridEl = document.getElementById('parts-grid');
-    if (!gridEl) return;
-    const items = catalog[currentTab] || [];
-    const currentItem = selected[currentTab];
-
-    if (items.length === 0) {
-      gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:28px 12px;font-size:13px;">ยังไม่มีรูปในหมวด ${currentTab}</div>`;
-      return;
-    }
-
-    gridEl.innerHTML = items.map(item => {
-      const isSelected = currentItem && currentItem.id === item.id;
-      let visualHtml = '';
-
-      if (item.img) {
-        visualHtml = `<img src="${item.img}" alt="${item.name}">`;
-      } else if (item.icon) {
-        visualHtml = `<div class="part-fallback-box" style="background:#e2e8f0;color:#475569;">${item.icon}</div>`;
-      } else {
-        visualHtml = `<div class="part-fallback-box" style="background:${item.color || '#ffd500'};color:#1e293b;">${item.text || ''}</div>`;
-      }
-
-      return `
-        <button type="button" class="part-tile ${isSelected ? 'selected' : ''}" onclick="selectPart('${item.id}')" title="${item.name}">
-          ${visualHtml}
-          <span class="part-tile-caption">${item.name}</span>
-        </button>
-      `;
-    }).join('');
-  }
-
-  function selectPart(id) {
-    const item = (catalog[currentTab] || []).find(i => i.id === id);
-    if (!item) return;
-    selected[currentTab] = item;
-    renderGrid();
-    updatePreview();
-  }
-
-  function updatePreview() {
-    const priceEl = document.getElementById('total-price');
-    if (priceEl) priceEl.textContent = String(FIXED_PRICE);
-
-    const headEl = document.getElementById('view-head');
-    if (headEl && selected.Head) {
-      if (selected.Head.img) {
-        headEl.style.background = 'transparent';
-        headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
-      } else {
-        headEl.style.background = selected.Head.color || '#ffd500';
-        headEl.textContent = selected.Head.text || '';
-      }
-    }
-
-    const hairEl = document.getElementById('view-hair');
-    if (hairEl) {
-      if (selected.Hair && selected.Hair.img) {
-        hairEl.style.display = 'flex';
-        hairEl.innerHTML = `<img src="${selected.Hair.img}" alt="${selected.Hair.name}">`;
-      } else {
-        hairEl.style.display = 'none';
-        hairEl.innerHTML = '';
-      }
-    }
-
-    const headwearEl = document.getElementById('view-headwear');
-    if (headwearEl) {
-      if (selected.Headwear && selected.Headwear.id !== 'hw0' && selected.Headwear.color) {
-        headwearEl.style.display = 'flex';
-        headwearEl.innerHTML = `<div style="width:66px;height:28px;border-radius:14px 14px 4px 4px;background:${selected.Headwear.color};"></div>`;
-      } else {
-        headwearEl.style.display = 'none';
-        headwearEl.innerHTML = '';
-      }
-    }
-
-    const torsoEl = document.getElementById('view-torso');
-    if (torsoEl) {
-      if (selected.Torso && selected.Torso.img) {
-        torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
-      } else {
-        torsoEl.innerHTML = '';
-      }
-    }
-
-    const legsEl = document.getElementById('view-legs');
-    if (legsEl) {
-      if (selected.Legs && selected.Legs.img) {
-        legsEl.innerHTML = `<img src="${selected.Legs.img}" alt="${selected.Legs.name}">`;
-      } else {
-        legsEl.innerHTML = '';
-      }
-    }
-  }
-
-  function rotateFigure() {
-    rotation = rotation === 0 ? 180 : 0;
-    const stage = document.getElementById('minifig-stage');
-    if (stage) stage.style.transform = `scaleX(${rotation === 180 ? -1 : 1})`;
-  }
-
-  function saveMinifigure() {
-    const details = Object.entries(selected)
-      .filter(([, v]) => Boolean(v))
-      .map(([k, v]) => `- ${k}: ${v.name}`)
-      .join('\n');
-    alert(`บันทึกตัวละครสำเร็จ!\n\n${details}\n\nราคา: ตัวละ ${FIXED_PRICE}`);
-  }
-
-  function cleanAndTrimPartImage(img, bgThreshold = 235) {
-    const w = img.naturalWidth || 120;
-    const h = img.naturalHeight || 120;
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, w, h);
-
-    const imgData = ctx.getImageData(0, 0, w, h);
-    const d = imgData.data;
-
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i] > bgThreshold && d[i + 1] > bgThreshold && d[i + 2] > bgThreshold) {
-        d[i + 3] = 0;
-      }
-    }
-
-    let minX = w, minY = h, maxX = -1, maxY = -1;
-    for (let y = 0; y
+    <div class="tabs-bar" id
+      
