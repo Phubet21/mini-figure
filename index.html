@@ -221,32 +221,35 @@
       line-height: 0;
     }
 
+    /* ปรับระยะและสัดส่วนหัว + ทรงผมให้สมดุลกับลำตัว */
     .char-head-wrap {
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       z-index: 3;
+      transform: translateY(10px); /* เลื่อนกลุ่มหัวและทรงผมลงมาชิดคอ */
     }
 
     .char-headwear {
-      width: 96px;
-      height: 44px;
+      width: 90px;
+      height: 42px;
       display: none;
       align-items: center;
       justify-content: center;
-      margin-bottom: -24px;
+      margin-bottom: -22px;
       z-index: 5;
       pointer-events: none;
     }
 
     .char-hair {
       position: absolute;
-      top: -12px;
+      top: -16px;
       left: 50%;
-      transform: translateX(-50%);
-      width: 112px;
-      height: 76px;
+      transform: translateX(-50%) scale(0.92);
+      transform-origin: center bottom;
+      width: 104px;
+      height: 70px;
       display: none;
       align-items: center;
       justify-content: center;
@@ -262,8 +265,8 @@
     }
 
     .char-head {
-      width: 78px;
-      height: 72px;
+      width: 72px;
+      height: 66px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -273,6 +276,8 @@
       position: relative;
       z-index: 2;
       overflow: hidden;
+      transform: scale(0.95);
+      transform-origin: center bottom;
     }
 
     .char-head img {
@@ -285,7 +290,7 @@
     .char-torso {
       width: 194px;
       height: 116px;
-      margin-top: -18px;
+      margin-top: -22px; /* ดึงลำตัวขึ้นรับกับหัวที่เลื่อนลงมา */
       display: flex;
       align-items: center;
       justify-content: center;
@@ -369,21 +374,27 @@
         padding: 12px 16px;
       }
 
+      .char-head-wrap {
+        transform: translateY(8px);
+      }
+
       .char-head {
-        width: 66px;
-        height: 60px;
+        width: 62px;
+        height: 56px;
+        transform: scale(0.94);
       }
 
       .char-hair {
-        width: 94px;
-        height: 64px;
-        top: -10px;
+        width: 88px;
+        height: 60px;
+        top: -13px;
+        transform: translateX(-50%) scale(0.9);
       }
 
       .char-torso {
         width: 162px;
         height: 98px;
-        margin-top: -15px;
+        margin-top: -18px;
       }
 
       .char-legs {
@@ -440,6 +451,14 @@
 
 <script>
   const FIXED_PRICE = 159;
+
+  // ค่าปรับสัดส่วนและตำแหน่งหัว + ทรงผมให้สมดุลกับลำตัว
+  const HEAD_FIT_CONFIG = {
+    headOffsetY: 10,   // เลื่อนกลุ่มหัวและทรงผมลงมา (px)
+    headScale: 0.95,   // สัดส่วนขนาดหัวเทียบกับลำตัว
+    hairScale: 0.92,   // สัดส่วนขนาดทรงผมให้รับกับหัวและลำตัว
+    hairOffsetY: -16   // ตำแหน่งแนวตั้งของทรงผมเทียบกับหัว
+  };
 
   const fallbackHeads = [
     { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^' },
@@ -529,7 +548,7 @@
       } else if (item.icon) {
         visualHtml = `<div class="part-fallback-box" style="background:#e2e8f0;color:#334155;">${item.icon}</div>`;
       } else {
-        visualHtml = `<div class="part-fallback-box" style="background:${item.color || '#ffd500'};color:#1e293b;">${item.text || ''}</div>`;
+        visualHtml = `<div class="part-fallback-box" style="background:${item.color \vert{}\vert{} '#ffd500'};color:#1e293b;">${item.text || ''}</div>`;
       }
 
       return `
@@ -553,8 +572,10 @@
     const priceEl = document.getElementById('total-price');
     if (priceEl) priceEl.textContent = String(FIXED_PRICE);
 
-    const headEl = document.getElementById('view-head');
-    if (headEl && selected.Head) {
+    const headWrapEl = document.querySelector('.char-head-wrap');
+    if (headWrapEl) {
+      headWrapEl.style.transform = `translateY(${HEAD_FIT_CONFIG.headOffsetY}px)`; }  const headEl = document.getElementById('view-head'); if (headEl && selected.Head) { headEl.style.transform = `scale(${HEAD_FIT_CONFIG.headScale})`;
+      headEl.style.transformOrigin = 'center bottom';
       if (selected.Head.img) {
         headEl.style.background = 'transparent';
         headEl.innerHTML = `<img src="${selected.Head.img}" alt="${selected.Head.name}">`;
@@ -566,6 +587,9 @@
 
     const hairEl = document.getElementById('view-hair');
     if (hairEl) {
+      hairEl.style.top = `${HEAD_FIT_CONFIG.hairOffsetY}px`; hairEl.style.transform = `translateX(-50\%) scale(${HEAD_FIT_CONFIG.hairScale})`;
+      hairEl.style.transformOrigin = 'center bottom';
+
       if (selected.Hair && selected.Hair.img) {
         hairEl.style.display = 'flex';
         hairEl.innerHTML = `<img src="${selected.Hair.img}" alt="${selected.Hair.name}">`;
@@ -590,210 +614,4 @@
     if (torsoEl && selected.Torso) {
       if (selected.Torso.img) {
         torsoEl.style.background = 'transparent';
-        torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
-      } else {
-        torsoEl.style.background = 'transparent';
-        torsoEl.innerHTML = `<div style="width:92px;height:78px;border-radius:10px;background:${selected.Torso.color || '#2b6cb0'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">${selected.Torso.name}</div>`;
-      }
-    }
-
-    const legsEl = document.getElementById('view-legs');
-    if (legsEl && selected.Legs) {
-      if (selected.Legs.img) {
-        legsEl.style.background = 'transparent';
-        legsEl.innerHTML = `<img src="${selected.Legs.img}" alt="${selected.Legs.name}">`;
-      } else {
-        legsEl.style.background = 'transparent';
-        legsEl.innerHTML = `<div style="width:76px;height:82px;border-radius:8px;background:${selected.Legs.color || '#4a5568'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">${selected.Legs.name}</div>`;
-      }
-    }
-  }
-
-  function rotateFigure() {
-    rotation = rotation === 0 ? 180 : 0;
-    const stage = document.getElementById('minifig-stage');
-    if (stage) stage.style.transform = `scaleX(${rotation === 180 ? -1 : 1})`;
-  }
-
-  function saveMinifigure() {
-    const details = Object.entries(selected)
-      .filter(([, v]) => Boolean(v))
-      .map(([k, v]) => `- ${k}: ${v.name}`)
-      .join('\n');
-    alert(`บันทึกตัวละครสำเร็จ!\n\n${details}\n\nราคา: ตัวละ ${FIXED_PRICE}`);
-  }
-
-  function cleanAndTrimPartImage(img, bgThreshold = 235) {
-    const w = img.naturalWidth || 120;
-    const h = img.naturalHeight || 120;
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, w, h);
-
-    const imgData = ctx.getImageData(0, 0, w, h);
-    const d = imgData.data;
-
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i] > bgThreshold && d[i + 1] > bgThreshold && d[i + 2] > bgThreshold) {
-        d[i + 3] = 0;
-      }
-    }
-
-    let minX = w, minY = h, maxX = -1, maxY = -1;
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const alpha = d[(y * w + x) * 4 + 3];
-        if (alpha > 15) {
-          if (x < minX) minX = x;
-          if (y < minY) minY = y;
-          if (x > maxX) maxX = x;
-          if (y > maxY) maxY = y;
-        }
-      }
-    }
-
-    ctx.putImageData(imgData, 0, 0);
-
-    if (maxX >= minX && maxY >= minY) {
-      const cropW = maxX - minX + 1;
-      const cropH = maxY - minY + 1;
-      const out = document.createElement('canvas');
-      out.width = cropW;
-      out.height = cropH;
-      out.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
-      return out.toDataURL('image/png');
-    }
-
-    return canvas.toDataURL('image/png');
-  }
-
-  function tryLoadImageFromCandidates(candidates, onSuccess, onFail) {
-    if (!candidates || candidates.length === 0) {
-      if (onFail) onFail();
-      return;
-    }
-
-    let idx = 0;
-    function next() {
-      if (idx >= candidates.length) {
-        if (onFail) onFail();
-        return;
-      }
-      const url = encodeURI(candidates[idx++]);
-      const img = new Image();
-      img.onload = () => {
-        try {
-          onSuccess(cleanAndTrimPartImage(img));
-        } catch (err) {
-          onSuccess(url);
-        }
-      };
-      img.onerror = next;
-      img.src = url;
-    }
-    next();
-  }
-
-  function loadCategoryImages(categoryKey, statusLabel) {
-    const statusEl = document.getElementById('parts-status');
-    let loadedCount = 0;
-
-    catalog[categoryKey].forEach(item => {
-      if (!item.rawFiles || item.rawFiles.length === 0) return;
-      tryLoadImageFromCandidates(
-        item.rawFiles,
-        processedUrl => {
-          item.img = processedUrl;
-          loadedCount++;
-          if (currentTab === categoryKey) renderGrid();
-          if (selected[categoryKey] && selected[categoryKey].id === item.id) {
-            updatePreview();
-          }
-          if (statusEl) {
-            statusEl.textContent = `${statusLabel} โหลดภาพแล้ว ${loadedCount} ชิ้น`;
-          }
-        },
-        () => {}
-      );
-    });
-  }
-
-  function loadWhiteHeadsFromSheet() {
-    const statusEl = document.getElementById('sheet-status');
-    const sheet = new Image();
-    sheet.src = 'heads_all.png';
-
-    sheet.onload = () => {
-      try {
-        const rows = 7;
-        const cols = 8;
-        const startX = sheet.naturalWidth * 0.045;
-        const startY = sheet.naturalHeight * 0.085;
-        const gridW = sheet.naturalWidth * 0.91;
-        const gridH = sheet.naturalHeight * 0.83;
-        const cellW = gridW / cols;
-        const cellH = gridH / rows;
-        const loadedHeads = [];
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const canvas = document.createElement('canvas');
-            const padX = cellW * 0.06;
-            const padY = cellH * 0.03;
-            const cropX = startX + c * cellW + padX;
-            const cropY = startY + r * cellH + padY;
-            const cropW = Math.max(1, cellW - padX * 2);
-            const cropH = Math.max(1, cellH - padY * 2);
-
-            canvas.width = Math.ceil(cropW);
-            canvas.height = Math.ceil(cropH);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(sheet, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
-
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const d = imgData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
-                d[i + 3] = 0;
-              }
-            }
-            ctx.putImageData(imgData, 0, 0);
-
-            loadedHeads.push({
-              id: `wh_${r}_${c}`,
-              name: `Head #${r * cols + c + 1}`,
-              img: canvas.toDataURL('image/png')
-            });
-          }
-        }
-
-        if (loadedHeads.length > 0) {
-          catalog.Head = loadedHeads;
-          selected.Head = loadedHeads[0];
-          if (currentTab === 'Head') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = `หัว ${loadedHeads.length} แบบพร้อมใช้`;
-        }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'ใช้หัวเริ่มต้น (ตัดภาพไม่ได้)';
-      }
-    };
-
-    sheet.onerror = () => {
-      if (statusEl) statusEl.textContent = 'ใช้หัวเริ่มต้น (ยังไม่มี heads_all.png)';
-    };
-  }
-
-  renderTabs();
-  renderGrid();
-  updatePreview();
-  loadCategoryImages('Torso', 'ลำตัว');
-  loadCategoryImages('Legs', 'ขา');
-  loadCategoryImages('Hair', 'ทรงผม');
-  loadWhiteHeadsFromSheet();
-</script>
-
-</body>
-</html>
+        torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso
