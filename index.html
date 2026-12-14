@@ -195,7 +195,7 @@
   <div class="picker-section">
     <div class="picker-header">
       <span>1. ลำตัว</span>
-      <span class="picker-status" id="torso-status">พร้อมใช้งาน</span>
+      <span class="picker-status" id="torso-status">กำลังโหลดลำตัว...</span>
     </div>
     <div class="picker-grid" id="torso-picker"></div>
   </div>
@@ -204,7 +204,7 @@
   <div class="picker-section">
     <div class="picker-header">
       <span>3. ทรงผม</span>
-      <span class="picker-status" id="hair-status">พร้อมใช้งาน</span>
+      <span class="picker-status" id="hair-status">กำลังโหลดทรงผม...</span>
     </div>
     <div class="picker-grid" id="hair-picker"></div>
   </div>
@@ -213,7 +213,7 @@
   <div class="picker-section">
     <div class="picker-header">
       <span>4. ส่วนขา</span>
-      <span class="picker-status" id="legs-status">พร้อมใช้งาน</span>
+      <span class="picker-status" id="legs-status">กำลังโหลดส่วนขา...</span>
     </div>
     <div class="picker-grid" id="legs-picker"></div>
   </div>
@@ -266,18 +266,8 @@
     Hair: [
       { id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕' }
     ],
-    Torso: [
-      { id: 't1', name: 'White Tee', color: '#e5e5e5', text: '' },
-      { id: 't2', name: 'Blue Jacket', color: '#006db7', text: 'ZIP' },
-      { id: 't3', name: 'Red Hoodie', color: '#d01012', text: 'LEGO' },
-      { id: 't4', name: 'Space Suit', color: '#222222', text: '★' }
-    ],
-    Legs: [
-      { id: 'l1', name: 'White Pants', color: '#e5e5e5' },
-      { id: 'l2', name: 'Blue Jeans', color: '#1b4f72' },
-      { id: 'l3', name: 'Black Pants', color: '#222222' },
-      { id: 'l4', name: 'Green Cargo', color: '#2e7d32' }
-    ],
+    Torso: [],
+    Legs: [],
     Headwear: [
       { id: 'hw0', name: 'None', color: 'transparent' },
       { id: 'hw1', name: 'Red Cap', color: '#d01012' },
@@ -289,8 +279,8 @@
   const selected = {
     Head: catalog.Head[0],
     Hair: catalog.Hair[0],
-    Torso: catalog.Torso[0],
-    Legs: catalog.Legs[0],
+    Torso: null,
+    Legs: null,
     Headwear: catalog.Headwear[0]
   };
 
@@ -335,7 +325,7 @@
     const grid = document.getElementById('parts-grid');
     if (!grid) return;
     const items = catalog[currentTab] || [];
-    const curSel = selected[currentTab] || items[0];
+    const curSel = selected[currentTab];
     grid.innerHTML = items.map(item => {
       const isSelected = curSel && curSel.id === item.id;
       const swatchStyle = item.img
@@ -374,7 +364,7 @@
       const picker = document.getElementById(elId);
       if (!picker) return;
       picker.querySelectorAll('.picker-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.itemId === activeId);
+        btn.classList.toggle('active', activeId && btn.dataset.itemId === activeId);
       });
     });
   }
@@ -415,31 +405,31 @@
     }
 
     const torsoEl = document.getElementById('view-torso');
-    if (torsoEl && selected.Torso) {
-      if (selected.Torso.img) {
+    if (torsoEl) {
+      if (selected.Torso && selected.Torso.img) {
         torsoEl.style.backgroundColor = 'transparent';
         torsoEl.style.width = '96px';
         torsoEl.style.height = '58px';
         torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
       } else {
-        torsoEl.style.backgroundColor = selected.Torso.color || '#e5e5e5';
-        torsoEl.style.width = '52px';
-        torsoEl.style.height = '56px';
-        torsoEl.textContent = selected.Torso.text || '';
+        torsoEl.style.backgroundColor = 'transparent';
+        torsoEl.style.width = '96px';
+        torsoEl.style.height = '58px';
+        torsoEl.innerHTML = '';
       }
     }
 
     const legsEl = document.getElementById('view-legs');
-    if (legsEl && selected.Legs) {
-      if (selected.Legs.img) {
+    if (legsEl) {
+      if (selected.Legs && selected.Legs.img) {
         legsEl.style.backgroundColor = 'transparent';
         legsEl.style.width = '58px';
         legsEl.style.height = '56px';
         legsEl.innerHTML = `<img src="${selected.Legs.img}" alt="${selected.Legs.name}">`;
       } else {
-        legsEl.style.backgroundColor = selected.Legs.color || '#e5e5e5';
-        legsEl.style.width = '50px';
-        legsEl.style.height = '52px';
+        legsEl.style.backgroundColor = 'transparent';
+        legsEl.style.width = '58px';
+        legsEl.style.height = '56px';
         legsEl.innerHTML = '';
       }
     }
@@ -456,6 +446,7 @@
 
   function saveMinifigure() {
     const summary = Object.entries(selected)
+      .filter(([, item]) => Boolean(item))
       .map(([part, item]) => `- ${part}: ${item.name}`)
       .join('\n');
     alert(`บันทึกตัวละครสำเร็จ!\n\nรายละเอียด:\n${summary}\n\nราคา: ตัวละ ${FIXED_PRICE}`);
@@ -557,11 +548,6 @@
         thumb.src = torsoItem.img;
         thumb.alt = torsoItem.name;
         btn.appendChild(thumb);
-      } else {
-        const box = document.createElement('div');
-        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#fff;background:${torsoItem.color};margin:auto;`;
-        box.textContent = torsoItem.text || '';
-        btn.appendChild(box);
       }
 
       const label = document.createElement('span');
@@ -599,11 +585,6 @@
         thumb.src = legsItem.img;
         thumb.alt = legsItem.name;
         btn.appendChild(thumb);
-      } else {
-        const box = document.createElement('div');
-        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#fff;background:${legsItem.color};margin:auto;`;
-        box.textContent = legsItem.text || '';
-        btn.appendChild(box);
       }
 
       const label = document.createElement('span');
@@ -673,7 +654,6 @@
 
   function loadLegs() {
     const statusEl = document.getElementById('legs-status');
-    const defaultLegs = [...catalog.Legs];
     let done = 0;
     const found = [];
 
@@ -681,17 +661,20 @@
       tryLoadImageFromCandidates(
         entry.files,
         cleanImg => {
-          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg });
+          const item = { id: entry.id, name: entry.name, color: 'transparent', img: cleanImg };
+          found.push(item);
+          if (!selected.Legs) selected.Legs = item;
           done++;
-          catalog.Legs = [...found, ...defaultLegs];
+          catalog.Legs = [...found];
           renderLegsButtons(catalog.Legs);
           if (currentTab === 'Legs') renderGrid();
+          updatePreview();
           if (statusEl) statusEl.textContent = `โหลดขาแล้ว ${found.length}/${legsSources.length} แบบ`;
         },
         () => {
           done++;
           if (done === legsSources.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดขาแล้ว ${found.length} แบบ` : 'พร้อมใช้งาน';
+            statusEl.textContent = found.length > 0 ? `โหลดขาแล้ว ${found.length} แบบ` : 'ไม่พบรูปส่วนขา';
           }
         }
       );
@@ -700,7 +683,6 @@
 
   function loadTorsos() {
     const statusEl = document.getElementById('torso-status');
-    const defaultTorsos = [...catalog.Torso];
     let done = 0;
     const found = [];
 
@@ -708,17 +690,20 @@
       tryLoadImageFromCandidates(
         entry.files,
         cleanImg => {
-          found.push({ id: entry.id, name: entry.name, color: 'transparent', img: cleanImg });
+          const item = { id: entry.id, name: entry.name, color: 'transparent', img: cleanImg };
+          found.push(item);
+          if (!selected.Torso) selected.Torso = item;
           done++;
-          catalog.Torso = [...found, ...defaultTorsos];
+          catalog.Torso = [...found];
           renderTorsoButtons(catalog.Torso);
           if (currentTab === 'Torso') renderGrid();
+          updatePreview();
           if (statusEl) statusEl.textContent = `โหลดลำตัวแล้ว ${found.length}/${torsoSources.length} แบบ`;
         },
         () => {
           done++;
           if (done === torsoSources.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดลำตัวแล้ว ${found.length} แบบ` : 'พร้อมใช้งาน';
+            statusEl.textContent = found.length > 0 ? `โหลดลำตัวแล้ว ${found.length} แบบ` : 'ไม่พบรูปส่วนลำตัว';
           }
         }
       );
@@ -751,7 +736,7 @@
         () => {
           done++;
           if (done === entriesWithImg.length && statusEl) {
-            statusEl.textContent = found.length > 0 ? `โหลดแล้ว ${found.length} ทรง` : 'พร้อมใช้งาน';
+            statusEl.textContent = found.length > 0 ? `โหลดแล้ว ${found.length} ทรง` : 'ไม่พบรูปทรงผม';
           }
         }
       );
