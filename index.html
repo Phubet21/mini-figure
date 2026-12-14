@@ -86,7 +86,7 @@
     <div class="tabs-bar" id="category-tabs"></div>
     <div class="catalog-scroll"><div class="parts-grid" id="parts-grid"></div></div>
     <div class="status-note">
-      <span id="sheet-status">พร้อมใช้งาน · ตัดพื้นหลังอัตโนมัติ</span>
+      <span id="sheet-status">พร้อมใช้งาน · ลบพื้นหลังขอบอัตโนมัติ</span>
       <span id="parts-status">ราคาคงที่ 159 บาท</span>
     </div>
   </div>
@@ -114,7 +114,9 @@
   const FIXED_PRICE = 159;
   const HEAD_FIT = { offsetY: 10, headScale: 0.95, hairScale: 0.92, hairTop: -16 };
 
-  // สร้างตัวเลือกส่วนหัวจาก heads_all.png (ตัดเป็นตาราง 8x7 = 56 ช่อง และมี fallback สี/สัญลักษณ์หากรูปไม่โหลด)
+  // ค่าเผื่อความต่างสีพื้นหลัง (ยิ่งมากยิ่งลบสีขาว/เทาอ่อนรอบนอกได้กว้างขึ้น)
+  const BG_TOLERANCE = 32;
+
   const headSheetItems = [];
   const headCols = 8;
   const headRows = 7;
@@ -198,20 +200,113 @@
     });
   }
 
-  function stripLightPixels(ctx, width, height, threshold = 238) {
+  function colorDist(r1, g1, b1, r2, g2, b2) {
+    return Math.max(Math.abs(r1 - r2), Math.abs(g1 - g2), Math.abs(b1 - b2));
+  }
+
+  // ลบพื้นหลังสีขาว/เทาอ่อนที่เชื่อมติดขอบภาพออก โดยไม่เจาะสีสว่างด้านในชิ้นส่วน
+  function removeOuterBackground(ctx, width, height, tolerance = BG_TOLERANCE) {
     const imageData = ctx.getImageData(0, 0, width, height);
     const data = imageData.data;
-    for (let i = 0; i < data.length; i += 4) {
-      if (data[i] >= threshold && data[i + 1] >= threshold && data[i + 2] >= threshold) {
-        data[i + 3] = 0;
+    const totalPixels = width * height;
+    const visited = new Uint8Array(totalPixels);
+    const isBg = new Uint8Array(totalPixels);
+    const queue = new Int32Array(totalPixels);
+    let head = 0;
+    let tail = 0;
+
+    // หาค่าสีพื้นหลังเฉลี่ยจากพิกเซลขอบภาพ
+    let sumR = 0, sumG = 0, sumB = 0, borderCount = 0;
+    const samplePixel = (x, y) => {
+      const idx = (y * width + x) * 4;
+      if (data[idx + 3] > 10) {
+        sumR += data[idx];
+        sumG += data[idx + 1];
+        sumB += data[idx + 2];
+        borderCount++;
+      }
+    };
+
+    for (let x = 0; x < width; x++) {
+      samplePixel(x, 0);
+      samplePixel(x, height - 1);
+    }
+    for (let y = 1; y < height - 1; y++) {
+      samplePixel(0, y);
+      samplePixel(width - 1, y);
+    }
+
+    const bgR = borderCount ? Math.round(sumR / borderCount) : 255;
+    const bgG = borderCount ? Math.round(sumG / borderCount) : 255;
+    const bgB = borderCount ? Math.round(sumB / borderCount) : 255;
+
+    const isLightOrBgCandidate = (pIdx) => {
+      const i = pIdx * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a === 0) return true;
+      const nearBg = colorDist(r, g, b, bgR, bgG, bgB) <= tolerance;
+      const nearWhite = r >= 232 && g >= 232 && b >= 232 && Math.max(r, g, b) - Math.min(r, g, b) <= 18;
+      return nearBg || nearWhite;
+    };
+
+    const enqueue = (pIdx) => {
+      if (!visited[pIdx] && isLightOrBgCandidate(pIdx)) {
+        visited[pIdx] = 1;
+        isBg[pIdx] = 1;
+        queue[tail++] = pIdx;
+      }
+    };
+
+    for (let x = 0; x < width; x++) {
+      enqueue(x);
+      enqueue((height - 1) * width + x);
+    }
+    for (let y = 1; y < height - 1; y++) {
+      enqueue(y * width);
+      enqueue(y * width + (width - 1));
+    }
+
+    while (head < tail) {
+      const cur = queue[head++];
+      const x = cur % width;
+      const y = (cur - x) / width;
+
+      if (x > 0) enqueue(cur - 1);
+      if (x < width - 1) enqueue(cur + 1);
+      if (y > 0) enqueue(cur - width);
+      if (y < height - 1) enqueue(cur + width);
+    }
+
+    // ทำให้จุดที่ติดกับพื้นหลังที่ถูกลบมีความโปร่งใสแบบนวลขึ้น ลดขอบขาว
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const pIdx = y * width + x;
+        if (isBg[pIdx]) {
+          data[pIdx * 4 + 3] = 0;
+        } else {
+          const touchesBg =
+            (x > 0 && isBg[pIdx - 1]) ||
+            (x < width - 1 && isBg[pIdx + 1]) ||
+            (y > 0 && isBg[pIdx - width]) ||
+            (y < height - 1 && isBg[pIdx + width]);
+
+          if (touchesBg) {
+            const i = pIdx * 4;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            if (r >= 210 && g >= 210 && b >= 210) {
+              data[i + 3] = Math.round(data[i + 3] * 0.25);
+            }
+          }
+        }
       }
     }
+
     ctx.putImageData(imageData, 0, 0);
   }
 
-  async function removeLightBackground(src, threshold = 238) {
+  async function removeLightBackground(src, tolerance = BG_TOLERANCE) {
     if (!src) return '';
-    const key = `img:${src}:${threshold}`;
+    const key = `img:${src}:${tolerance}`;
     if (transparentCache.has(key)) return transparentCache.get(key);
 
     try {
@@ -221,7 +316,7 @@
       canvas.height = img.naturalHeight || img.height;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(img, 0, 0);
-      stripLightPixels(ctx, canvas.width, canvas.height, threshold);
+      removeOuterBackground(ctx, canvas.width, canvas.height, tolerance);
       const url = canvas.toDataURL('image/png');
       transparentCache.set(key, url);
       return url;
@@ -230,9 +325,9 @@
     }
   }
 
-  async function getCroppedHeadDataUrl(item, threshold = 238) {
+  async function getCroppedHeadDataUrl(item, tolerance = BG_TOLERANCE) {
     if (!item.sheetFile) return '';
-    const key = `head:${item.sheetFile}:${item.col}:${item.row}:${item.cols}:${item.rows}:${threshold}`;
+    const key = `head:${item.sheetFile}:${item.col}:${item.row}:${item.cols}:${item.rows}:${tolerance}`;
     if (transparentCache.has(key)) return transparentCache.get(key);
 
     try {
@@ -247,7 +342,7 @@
       canvas.height = cellH;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(sheetImg, sx, sy, cellW, cellH, 0, 0, cellW, cellH);
-      stripLightPixels(ctx, cellW, cellH, threshold);
+      removeOuterBackground(ctx, cellW, cellH, tolerance);
 
       const url = canvas.toDataURL('image/png');
       transparentCache.set(key, url);
@@ -277,7 +372,7 @@
     gridEl.innerHTML = items.map(item => {
       const hasImage = Boolean(item.file || item.sheetFile);
       const box = hasImage
-        ? `<img data-id="${item.id}" data-cat="${currentTab}" alt="${item.name}" style="display:none;"><div class="part-fallback-box" style="background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`
+        ? `<img data-id="${item.id}" alt="${item.name}" style="display:none;"><div class="part-fallback-box" style="background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`
         : `<div class="part-fallback-box" style="background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`;
       return `<button type="button" class="part-tile ${cur.id === item.id ? 'selected' : ''}" onclick="pickItem('${item.id}')">${box}<span class="part-tile-caption">${item.name}</span></button>`;
     }).join('');
@@ -322,54 +417,4 @@
       head.innerHTML = `<img src="${croppedHead}" alt="${selected.Head.name}">`;
     } else {
       head.style.background = selected.Head.color || '#ffd500';
-      head.textContent = selected.Head.text || '^_^';
-    }
-
-    const hair = document.getElementById('view-hair');
-    hair.style.top = `${HEAD_FIT.hairTop}px`;
-    hair.style.transform = `translateX(-50%) scale(${HEAD_FIT.hairScale})`;
-    if (selected.Hair.file) {
-      const cleanedHair = await removeLightBackground(selected.Hair.file);
-      if (cleanedHair) {
-        hair.style.display = 'flex';
-        hair.innerHTML = `<img src="${cleanedHair}" alt="${selected.Hair.name}">`;
-      } else {
-        hair.style.display = 'none';
-        hair.innerHTML = '';
-      }
-    } else {
-      hair.style.display = 'none';
-      hair.innerHTML = '';
-    }
-
-    const torso = document.getElementById('view-torso');
-    const cleanedTorso = selected.Torso.file ? await removeLightBackground(selected.Torso.file) : '';
-    torso.innerHTML = cleanedTorso
-      ? `<img src="${cleanedTorso}" alt="${selected.Torso.name}">`
-      : `<div style="width:92px;height:78px;border-radius:10px;background:${selected.Torso.color}"></div>`;
-
-    const legs = document.getElementById('view-legs');
-    const cleanedLegs = selected.Legs.file ? await removeLightBackground(selected.Legs.file) : '';
-    legs.innerHTML = cleanedLegs
-      ? `<img src="${cleanedLegs}" alt="${selected.Legs.name}">`
-      : `<div style="width:76px;height:82px;border-radius:8px;background:${selected.Legs.color}"></div>`;
-  }
-
-  function rotateFigure() {
-    flipped = !flipped;
-    document.getElementById('minifig-stage').style.transform = `scaleX(${flipped ? -1 : 1})`;
-  }
-
-  function saveMinifig() {
-    alert(
-      `บันทึกเรียบร้อย ราคา ${FIXED_PRICE} บาท\n` +
-      `หัว: ${selected.Head.name} | ผม: ${selected.Hair.name} | ลำตัว: ${selected.Torso.name} | ขา: ${selected.Legs.name}`
-    );
-  }
-
-  renderTabs();
-  renderGrid();
-  renderStage();
-</script>
-</body>
-</html>
+      head.textContent = selected.
