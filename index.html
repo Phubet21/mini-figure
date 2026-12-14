@@ -28,19 +28,19 @@
     .stage-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; min-height: 0; }
     .minifig-character { display: flex; flex-direction: column; align-items: center; transition: transform 0.35s ease; user-select: none; line-height: 0; }
     .char-head-wrap { position: relative; display: flex; flex-direction: column; align-items: center; z-index: 4; }
-    .char-headwear { width: 92px; height: 42px; display: none; align-items: center; justify-content: center; margin-bottom: -22px; z-index: 6; pointer-events: none; }
+    .char-headwear { width: 108px; height: 48px; display: none; align-items: center; justify-content: center; margin-bottom: -24px; z-index: 6; pointer-events: none; }
 
-    /* ปรับขนาดและตำแหน่งทรงผมให้สมดุลรับกับขนาดของหัว */
-    .char-hair { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); width: 92px; height: 56px; display: none; align-items: center; justify-content: center; z-index: 5; pointer-events: none; background: transparent; }
+    /* ปรับขนาดทรงผมให้กว้างคลุมศีรษะได้เต็มและสมดุล */
+    .char-hair { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); width: 112px; height: 68px; display: none; align-items: center; justify-content: center; z-index: 5; pointer-events: none; background: transparent; }
     .char-hair img { width: 100%; height: 100%; object-fit: contain; display: block; background: transparent; mix-blend-mode: multiply; }
 
-    .char-head { width: 76px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 14px; font-weight: 800; font-size: 18px; position: relative; z-index: 3; overflow: hidden; background: transparent; }
+    .char-head { width: 78px; height: 74px; display: flex; align-items: center; justify-content: center; border-radius: 14px; font-weight: 800; font-size: 18px; position: relative; z-index: 3; overflow: hidden; background: transparent; }
     .char-head img { width: 100%; height: 100%; object-fit: contain; display: block; mix-blend-mode: multiply; }
 
-    /* ลบพื้นหลังขาวของลำตัวและขา พร้อมจัดระยะต่อให้แนบชิดกับหัว */
-    .char-torso { width: 176px; height: 118px; margin-top: -12px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 2; overflow: visible; background: transparent; }
+    /* ลบพื้นหลังขาวของลำตัวและขา พร้อมปรับระยะเชื่อมต่อให้ชิดสมดุล */
+    .char-torso { width: 182px; height: 120px; margin-top: -16px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 2; overflow: visible; background: transparent; }
     .char-torso img { width: 100%; height: 100%; object-fit: contain; display: block; background: transparent; mix-blend-mode: multiply; filter: contrast(1.18) brightness(1.06); }
-    .char-legs { width: 124px; height: 116px; margin-top: -22px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; overflow: visible; background: transparent; }
+    .char-legs { width: 128px; height: 118px; margin-top: -28px; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; overflow: visible; background: transparent; }
     .char-legs img { width: 100%; height: 100%; object-fit: contain; display: block; background: transparent; mix-blend-mode: multiply; filter: contrast(1.18) brightness(1.06); }
 
     .rotate-pill-btn { position: absolute; right: 24px; bottom: 22px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -127,9 +127,7 @@
       }
       ctx.putImageData(imgData, 0, 0);
       imgEl.src = canvas.toDataURL('image/png');
-    } catch (e) {
-      // หากเปิดข้าม origin แล้วติด CORS จะปล่อยผ่านโดยไม่ขัดจังหวะการแสดงผล
-    }
+    } catch (e) {}
   }
 
   function buildHeads() {
