@@ -35,9 +35,9 @@
     /* จำลองส่วนประกอบ Minifigure ด้วย CSS Shapes */
     .part-headwear { height: 24px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 2; }
     .part-head {
-      width: 52px; height: 48px; border-radius: 8px; display: flex;
+      width: 56px; height: 52px; border-radius: 8px; display: flex;
       align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
-      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.1); overflow: hidden;
+      overflow: hidden;
     }
     .part-head img {
       width: 100%; height: 100%; object-fit: contain; display: block;
@@ -87,7 +87,7 @@
     .part-card:hover { border-color: #bbb; }
     .part-card.selected { border-color: #006db7; background-color: #f0f7fc; }
     .part-swatch {
-      width: 44px; height: 44px; border-radius: 8px; margin: 0 auto 8px;
+      width: 48px; height: 48px; border-radius: 8px; margin: 0 auto 8px;
       display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden;
     }
     .part-swatch img {
@@ -108,8 +108,8 @@
       font-size: 11px; font-weight: 500; color: #666;
     }
     #white-head-picker {
-      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
-      max-height: 180px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+      max-height: 210px; overflow-y: auto;
     }
     .quick-head-btn {
       border: 1px solid #ddd; border-radius: 8px; padding: 3px;
@@ -118,7 +118,7 @@
     .quick-head-btn:hover { border-color: #006db7; }
     .quick-head-btn.active { border: 2px solid #006db7; background: #f0f7fc; }
     .quick-head-btn img {
-      width: 40px; height: 40px; object-fit: contain; display: block; margin: auto;
+      width: 42px; height: 42px; object-fit: contain; display: block; margin: auto;
     }
   </style>
 </head>
@@ -164,12 +164,7 @@
 
 <script>
   const fallbackHeads = [
-    { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^', price: 0.19 },
-    { id: 'h2', name: 'Cool Shades', color: '#ffd500', text: 'B-)', price: 0.24 },
-    { id: 'h3', name: 'Light Nougat', color: '#f5c19e', text: 'o_o', price: 0.25 },
-    { id: 'h4', name: 'Surprised', color: '#f5c19e', text: 'O_O', price: 0.25 },
-    { id: 'h5', name: 'Happy Grin', color: '#ffd500', text: ':D', price: 0.22 },
-    { id: 'h6', name: 'Wink', color: '#f5c19e', text: ';)', price: 0.24 }
+    { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^', price: 0.19 }
   ];
 
   const catalog = {
@@ -344,7 +339,7 @@
         btn.appendChild(thumb);
       } else {
         const box = document.createElement('div');
-        box.style.cssText = `width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;background:${headItem.color};margin:auto;`;
+        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:bold;background:${headItem.color};margin:auto;`;
         box.textContent = headItem.text || '';
         btn.appendChild(box);
       }
@@ -367,18 +362,18 @@
     renderHeadButtons(fallbackHeads);
 
     const sheet = new Image();
-    sheet.crossOrigin = 'anonymous';
     sheet.src = 'heads_all.png';
 
     sheet.onload = () => {
       try {
-        const rows = 7;   // 7 แถวบน (หัวสีขาว/สีเนื้อ)
-        const cols = 8;   // 8 คอลัมน์ = 56 หัว
+        const rows = 7;   // 7 แถว (ตรงกับภาพ 56 หัว)
+        const cols = 8;   // 8 คอลัมน์ (ตรงกับภาพ 56 หัว)
 
-        const startX = sheet.naturalWidth * 0.01;
-        const startY = sheet.naturalHeight * 0.01;
-        const gridW  = sheet.naturalWidth * 0.62;
-        const gridH  = sheet.naturalHeight * 0.48;
+        // กรอบตาราง 7x8 ของภาพเต็มแผ่น (เผื่อขอบขาวซ้าย-ขวา-บน-ล่างเล็กน้อย)
+        const startX = sheet.naturalWidth * 0.045;
+        const startY = sheet.naturalHeight * 0.085;
+        const gridW  = sheet.naturalWidth * 0.91;
+        const gridH  = sheet.naturalHeight * 0.83;
 
         const cellW = gridW / cols;
         const cellH = gridH / rows;
@@ -387,8 +382,9 @@
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const canvas = document.createElement('canvas');
-            const padX = cellW * 0.08;
-            const padY = cellH * 0.04;
+            // เว้นระยะขอบด้านข้างเล็กน้อยเพื่อไม่ให้ติดหัวถัดไป
+            const padX = cellW * 0.06;
+            const padY = cellH * 0.03;
             const cropX = startX + c * cellW + padX;
             const cropY = startY + r * cellH + padY;
             const cropW = Math.max(1, cellW - padX * 2);
@@ -404,11 +400,11 @@
               0, 0, canvas.width, canvas.height
             );
 
+            // ตัดเฉพาะพื้นหลังสีขาวออก โดยเก็บรายละเอียดหน้าตาไว้ครบ
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
             const d = imgData.data;
             for (let i = 0; i < d.length; i += 4) {
-              const rVal = d[i], gVal = d[i + 1], bVal = d[i + 2];
-              if (rVal > 245 && gVal > 245 && bVal > 245) {
+              if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
                 d[i + 3] = 0;
               }
             }
@@ -433,22 +429,18 @@
           if (statusEl) statusEl.textContent = `โหลดสำเร็จ ${loadedHeads.length} หัว`;
         }
       } catch (err) {
-        if (statusEl) statusEl.textContent = 'ตัดภาพไม่สำเร็จ (ใช้หัวสำรองชั่วคราว)';
+        if (statusEl) statusEl.textContent = 'ตัดภาพไม่สำเร็จ';
         console.error(err);
       }
     };
 
     sheet.onerror = () => {
-      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png (ใช้หัวสำรองชั่วคราว)';
+      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png';
     };
   }
 
-  try {
-    init();
-    loadWhiteHeadsFromSheet();
-  } catch (err) {
-    console.error('Init error:', err);
-  }
+  init();
+  loadWhiteHeadsFromSheet();
 </script>
 
 </body>
