@@ -35,17 +35,19 @@
     .head-group {
       position: relative;
       display: flex; flex-direction: column; align-items: center;
-      z-index: 2;
+      z-index: 3;
     }
     /* จำลองส่วนประกอบ Minifigure ด้วย CSS Shapes & Images */
-    .part-headwear { height: 22px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 4; }
+    .part-headwear { height: 22px; width: 44px; border-radius: 12px 12px 0 0; margin-bottom: -2px; z-index: 5; }
     .part-hair {
       position: absolute;
-      top: -16px;
-      width: 72px;
-      height: 54px;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 66px;
+      height: 44px;
       pointer-events: none;
-      z-index: 3;
+      z-index: 4;
       display: none;
       align-items: center;
       justify-content: center;
@@ -54,16 +56,19 @@
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .part-head {
-      width: 56px; height: 52px; border-radius: 8px; display: flex;
+      width: 54px; height: 50px; border-radius: 8px; display: flex;
       align-items: center; justify-content: center; font-size: 14px; font-weight: bold;
       overflow: hidden; position: relative; z-index: 2;
     }
     .part-head img {
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
-    .part-torso-row { display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; margin-top: 2px; }
+    .part-torso-row {
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 2; margin-top: -3px;
+    }
     .part-torso {
-      width: 106px; height: 66px; border-radius: 6px 6px 2px 2px;
+      width: 108px; height: 64px; border-radius: 6px 6px 2px 2px;
       display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px;
       overflow: hidden;
     }
@@ -76,9 +81,9 @@
       margin: 0 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
     }
     .part-legs {
-      width: 66px; height: 64px; border-radius: 0 0 4px 4px; margin-top: -4px;
+      width: 66px; height: 62px; border-radius: 0 0 4px 4px; margin-top: -2px;
       display: flex; align-items: center; justify-content: center;
-      overflow: hidden; position: relative; z-index: 0;
+      overflow: hidden; position: relative; z-index: 1;
     }
     .part-legs img {
       width: 100%; height: 100%; object-fit: contain; display: block;
@@ -237,21 +242,21 @@
     { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^', price: 0.19 }
   ];
 
-  // รายการส่วนขา (อิงจากไฟล์ภาพที่คุณส่งมา)
+  // รายการส่วนขา
   const legsSources = [
     { id: 'legs_gray', name: 'ขาสีเทาอ่อน', src: 'Screenshot 2026-12-14 155821.png', price: 0.42 },
     { id: 'legs_black', name: 'ขาสีดำ', src: 'Screenshot 2026-12-14 155826.png', price: 0.42 },
     { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', src: 'Screenshot 2026-12-14 155840.png', price: 0.44 }
   ];
 
-  // รายการส่วนลำตัว (อิงจากไฟล์ภาพที่คุณส่งมา)
+  // รายการส่วนลำตัว
   const torsoSources = [
     { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', src: 'Screenshot 2026-12-14 155853.png', price: 0.63 },
     { id: 'torso_red', name: 'ลำตัวแดง', src: 'Screenshot 2026-12-14 155905.png', price: 0.63 },
     { id: 'torso_green', name: 'ลำตัวเขียว', src: 'Screenshot 2026-12-14 155920.png', price: 0.63 }
   ];
 
-  // รายการทรงผม (อิงจากไฟล์ภาพที่คุณส่งมา)
+  // รายการทรงผม
   const hairSources = [
     { id: 'hair_none', name: 'ไม่ใส่ผม', src: '', price: 0.00 },
     { id: 'hair_1', name: 'ผมดำปัดข้าง', src: 'Screenshot 2026-12-14 160000.png', price: 0.35 },
@@ -428,11 +433,13 @@
     const torsoEl = document.getElementById('view-torso');
     if (selected.Torso && selected.Torso.img) {
       torsoEl.style.backgroundColor = 'transparent';
-      torsoEl.style.width = '106px';
+      torsoEl.style.width = '108px';
+      torsoEl.style.height = '64px';
       torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
     } else {
       torsoEl.style.backgroundColor = selected.Torso.color;
       torsoEl.style.width = '56px';
+      torsoEl.style.height = '60px';
       torsoEl.textContent = selected.Torso.text || '';
     }
 
@@ -441,10 +448,12 @@
       if (selected.Legs && selected.Legs.img) {
         legsEl.style.backgroundColor = 'transparent';
         legsEl.style.width = '66px';
+        legsEl.style.height = '62px';
         legsEl.innerHTML = `<img src="${selected.Legs.img}" alt="${selected.Legs.name}">`;
       } else {
         legsEl.style.backgroundColor = selected.Legs.color;
         legsEl.style.width = '54px';
+        legsEl.style.height = '56px';
         legsEl.innerHTML = '';
       }
     }
@@ -690,8 +699,12 @@
 
         loadedCount++;
         catalog.Legs = [...customLegs, ...defaultLegs];
+        if (customLegs.length > 0 && selected.Legs.id.startsWith('l')) {
+          selected.Legs = customLegs[0];
+        }
         renderLegsButtons(catalog.Legs);
         if (currentTab === 'Legs') renderGrid();
+        updatePreview();
         if (statusEl) {
           statusEl.textContent = `โหลดขาแล้ว ${loadedCount}/${legsSources.length} แบบ`;
         }
@@ -720,184 +733,4 @@
 
       img.onload = () => {
         try {
-          const cleanImg = removeLightBackgroundToTransparent(img);
-          customTorsos.push({
-            id: entry.id,
-            name: entry.name,
-            color: 'transparent',
-            img: cleanImg,
-            price: entry.price
-          });
-        } catch (e) {
-          customTorsos.push({
-            id: entry.id,
-            name: entry.name,
-            color: 'transparent',
-            img: entry.src,
-            price: entry.price
-          });
-        }
-
-        loadedCount++;
-        catalog.Torso = [...customTorsos, ...itemsWithImg];
-        renderTorsoButtons(catalog.Torso);
-        if (currentTab === 'Torso') renderGrid();
-        if (statusEl) {
-          statusEl.textContent = `โหลดลำตัวแล้ว ${loadedCount}/${torsoSources.length} แบบ`;
-        }
-      };
-
-      img.onerror = () => {
-        loadedCount++;
-        if (statusEl) {
-          statusEl.textContent = `โหลดลำตัวแล้ว ${loadedCount}/${torsoSources.length} แบบ`;
-        }
-      };
-    });
-  }
-
-  function loadHairs() {
-    const statusEl = document.getElementById('hair-status');
-    const itemsWithImg = [{ id: 'hair_none', name: 'ไม่ใส่ผม', icon: '✕', price: 0.00 }];
-    renderHairButtons(itemsWithImg);
-
-    const imageEntries = hairSources.filter(h => h.src);
-    let loadedCount = 0;
-
-    if (imageEntries.length === 0) {
-      if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
-      return;
-    }
-
-    imageEntries.forEach(entry => {
-      const img = new Image();
-      img.src = entry.src;
-
-      img.onload = () => {
-        try {
-          const cleanImg = removeLightBackgroundToTransparent(img);
-          itemsWithImg.push({
-            id: entry.id,
-            name: entry.name,
-            color: 'transparent',
-            img: cleanImg,
-            price: entry.price
-          });
-        } catch (e) {
-          itemsWithImg.push({
-            id: entry.id,
-            name: entry.name,
-            color: 'transparent',
-            img: entry.src,
-            price: entry.price
-          });
-        }
-
-        loadedCount++;
-        catalog.Hair = [...itemsWithImg];
-        renderHairButtons(catalog.Hair);
-        if (currentTab === 'Hair') renderGrid();
-        if (statusEl) {
-          statusEl.textContent = `โหลดแล้ว ${loadedCount}/${imageEntries.length} ทรง`;
-        }
-      };
-
-      img.onerror = () => {
-        loadedCount++;
-        if (statusEl) {
-          statusEl.textContent = `โหลดแล้ว ${loadedCount}/${imageEntries.length} ทรง`;
-        }
-      };
-    });
-  }
-
-  function loadWhiteHeadsFromSheet() {
-    const statusEl = document.getElementById('head-sheet-status');
-    renderHeadButtons(fallbackHeads);
-
-    const sheet = new Image();
-    sheet.src = 'heads_all.png';
-
-    sheet.onload = () => {
-      try {
-        const rows = 7;   // 7 แถว (ตรงกับภาพ 56 หัว)
-        const cols = 8;   // 8 คอลัมน์ (ตรงกับภาพ 56 หัว)
-
-        const startX = sheet.naturalWidth * 0.045;
-        const startY = sheet.naturalHeight * 0.085;
-        const gridW  = sheet.naturalWidth * 0.91;
-        const gridH  = sheet.naturalHeight * 0.83;
-
-        const cellW = gridW / cols;
-        const cellH = gridH / rows;
-        const loadedHeads = [];
-
-        for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            const canvas = document.createElement('canvas');
-            const padX = cellW * 0.06;
-            const padY = cellH * 0.03;
-            const cropX = startX + c * cellW + padX;
-            const cropY = startY + r * cellH + padY;
-            const cropW = Math.max(1, cellW - padX * 2);
-            const cropH = Math.max(1, cellH - padY * 2);
-
-            canvas.width = Math.ceil(cropW);
-            canvas.height = Math.ceil(cropH);
-            const ctx = canvas.getContext('2d');
-
-            ctx.drawImage(
-              sheet,
-              cropX, cropY, cropW, cropH,
-              0, 0, canvas.width, canvas.height
-            );
-
-            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const d = imgData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              if (d[i] > 242 && d[i + 1] > 242 && d[i + 2] > 242) {
-                d[i + 3] = 0;
-              }
-            }
-            ctx.putImageData(imgData, 0, 0);
-
-            loadedHeads.push({
-              id: `wh_${r}_${c}`,
-              name: `Head #${r * cols + c + 1}`,
-              color: 'transparent',
-              img: canvas.toDataURL('image/png'),
-              price: 0.25
-            });
-          }
-        }
-
-        if (loadedHeads.length > 0) {
-          catalog.Head = loadedHeads;
-          selected.Head = loadedHeads[0];
-          renderHeadButtons(loadedHeads);
-          if (currentTab === 'Head') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = `โหลดสำเร็จ ${loadedHeads.length} หัว`;
-        }
-      } catch (err) {
-        if (statusEl) statusEl.textContent = 'ตัดภาพไม่สำเร็จ';
-        console.error(err);
-      }
-    };
-
-    sheet.onerror = () => {
-      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png';
-    };
-  }
-
-  init();
-  loadLegs();
-  loadTorsos();
-  loadHairs();
-  loadWhiteHeadsFromSheet();
-</script>
-
-</body>
-</html>
-```[cite: 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
-เมื่อนำไปวางแล้วเปิดดูบนหน้าเว็บจริง หากขยับตำแหน่งต่อระหว่างลำตัวกับขาขึ้น-ลงเล็กน้อย สามารถปรับค่า `margin-top` ของ `.part-legs` (เช่น จาก `-4px` เป็น `-2px` หรือ `-6px`) ได้เลยครับ อยากให้ปรับตำแหน่งส่วนไหนหรือเพิ่มชิ้นส่วนอื่นต่อไหมครับ?
+          const cleanImg = removeLightBackground
