@@ -73,4 +73,303 @@
       border: 1px solid #cbd5e1; border-radius: 999px; padding: 9px 18px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
-    @media (max-width: 820
+    @media (max-width: 820px) {
+      .builder-modal { grid-template-columns: 1fr; grid-template-rows: 320px 1fr; height: 100vh; max-height: 100vh; border-radius: 0; }
+      .left-panel { order: 2; border-right: none; border-top: 1px solid #e2e6ec; }
+      .right-panel { order: 1; }
+    }
+  </style>
+</head>
+<body>
+<div class="builder-modal">
+  <div class="left-panel">
+    <div class="tabs-bar" id="category-tabs"></div>
+    <div class="catalog-scroll"><div class="parts-grid" id="parts-grid"></div></div>
+    <div class="status-note">
+      <span id="sheet-status">พร้อมใช้งาน · ตัดพื้นหลังอัตโนมัติ</span>
+      <span id="parts-status">ราคาคงที่ 159 บาท</span>
+    </div>
+  </div>
+
+  <div class="right-panel">
+    <div class="right-header">
+      <div class="total-badge">รวม: <span id="total-price">159</span> บาท</div>
+      <button type="button" class="save-action-btn" onclick="saveMinifig()">Save</button>
+    </div>
+    <div class="stage-wrapper">
+      <div class="minifig-character" id="minifig-stage">
+        <div class="char-head-wrap">
+          <div class="char-hair" id="view-hair"></div>
+          <div class="char-head" id="view-head">^_^</div>
+        </div>
+        <div class="char-torso" id="view-torso"></div>
+        <div class="char-legs" id="view-legs"></div>
+      </div>
+    </div>
+    <button type="button" class="rotate-pill-btn" onclick="rotateFigure()">↻ Rotate</button>
+  </div>
+</div>
+
+<script>
+  const FIXED_PRICE = 159;
+  const HEAD_FIT = { offsetY: 10, headScale: 0.95, hairScale: 0.92, hairTop: -16 };
+
+  // สร้างตัวเลือกส่วนหัวจาก heads_all.png (ตัดเป็นตาราง 8x7 = 56 ช่อง และมี fallback สี/สัญลักษณ์หากรูปไม่โหลด)
+  const headSheetItems = [];
+  const headCols = 8;
+  const headRows = 7;
+  const fallbackFaces = ['^_^', 'B-)', 'O_O', '^_-', ':D', '>_<', '-_-', 'o_O'];
+  for (let r = 0; r < headRows; r++) {
+    for (let c = 0; c < headCols; c++) {
+      const idx = r * headCols + c;
+      headSheetItems.push({
+        id: `h_${idx + 1}`,
+        name: `หัวแบบที่ ${idx + 1}`,
+        color: '#ffd500',
+        text: fallbackFaces[idx % fallbackFaces.length],
+        sheetFile: 'heads_all.png',
+        col: c,
+        row: r,
+        cols: headCols,
+        rows: headRows
+      });
+    }
+  }
+
+  const hairFiles = [
+    'Screenshot 2026-12-14 160000.png',
+    'Screenshot 2026-12-14 160003.png',
+    'Screenshot 2026-12-14 160006.png',
+    'Screenshot 2026-12-14 160008.png',
+    'Screenshot 2026-12-14 160011.png',
+    'Screenshot 2026-12-14 160015.png',
+    'Screenshot 2026-12-14 160038.png',
+    'Screenshot 2026-12-14 160041.png',
+    'Screenshot 2026-12-14 160046.png',
+    'Screenshot 2026-12-14 160051.png',
+    'Screenshot 2026-12-14 160059.png',
+    'Screenshot 2026-12-14 160106.png',
+    'Screenshot 2026-12-14 160116.png',
+    'Screenshot 2026-12-14 160120.png',
+    'Screenshot 2026-12-14 160129.png',
+    'Screenshot 2026-12-14 160133.png'
+  ];
+
+  const catalog = {
+    Head: headSheetItems,
+    Hair: [
+      { id: 'hr0', name: 'ไม่มีผม', icon: '✕', file: '' },
+      ...hairFiles.map((file, i) => ({
+        id: `hr_${i + 1}`,
+        name: i === 0 ? 'ผมดำปัดข้าง' : `ทรงผมที่ ${i + 1}`,
+        file
+      }))
+    ],
+    Torso: [
+      { id: 't1', name: 'ลำตัวน้ำเงิน', color: '#2b6cb0', file: 'Screenshot 2026-12-14 155853.png' },
+      { id: 't2', name: 'ลำตัวแดง', color: '#c53030', file: 'Screenshot 2026-12-14 155905.png' },
+      { id: 't3', name: 'ลำตัวเขียว', color: '#2f855a', file: 'Screenshot 2026-12-14 155920.png' }
+    ],
+    Legs: [
+      { id: 'l1', name: 'ขาสีเทาอ่อน', color: '#a0aec0', file: 'Screenshot 2026-12-14 155821.png' },
+      { id: 'l2', name: 'ขาสีดำ', color: '#2d3748', file: 'Screenshot 2026-12-14 155826.png' },
+      { id: 'l3', name: 'ขาสีน้ำเงินเข้ม', color: '#2c5282', file: 'Screenshot 2026-12-14 155840.png' }
+    ]
+  };
+
+  const selected = {
+    Head: catalog.Head[0],
+    Hair: catalog.Hair[1] || catalog.Hair[0],
+    Torso: catalog.Torso[0],
+    Legs: catalog.Legs[0]
+  };
+
+  const transparentCache = new Map();
+  let currentTab = 'Head';
+  let flipped = false;
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = encodeURI(src);
+    });
+  }
+
+  function stripLightPixels(ctx, width, height, threshold = 238) {
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i] >= threshold && data[i + 1] >= threshold && data[i + 2] >= threshold) {
+        data[i + 3] = 0;
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+  }
+
+  async function removeLightBackground(src, threshold = 238) {
+    if (!src) return '';
+    const key = `img:${src}:${threshold}`;
+    if (transparentCache.has(key)) return transparentCache.get(key);
+
+    try {
+      const img = await loadImage(src);
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+      stripLightPixels(ctx, canvas.width, canvas.height, threshold);
+      const url = canvas.toDataURL('image/png');
+      transparentCache.set(key, url);
+      return url;
+    } catch {
+      return '';
+    }
+  }
+
+  async function getCroppedHeadDataUrl(item, threshold = 238) {
+    if (!item.sheetFile) return '';
+    const key = `head:${item.sheetFile}:${item.col}:${item.row}:${item.cols}:${item.rows}:${threshold}`;
+    if (transparentCache.has(key)) return transparentCache.get(key);
+
+    try {
+      const sheetImg = await loadImage(item.sheetFile);
+      const cellW = Math.floor((sheetImg.naturalWidth || sheetImg.width) / item.cols);
+      const cellH = Math.floor((sheetImg.naturalHeight || sheetImg.height) / item.rows);
+      const sx = item.col * cellW;
+      const sy = item.row * cellH;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = cellW;
+      canvas.height = cellH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(sheetImg, sx, sy, cellW, cellH, 0, 0, cellW, cellH);
+      stripLightPixels(ctx, cellW, cellH, threshold);
+
+      const url = canvas.toDataURL('image/png');
+      transparentCache.set(key, url);
+      return url;
+    } catch {
+      return '';
+    }
+  }
+
+  function renderTabs() {
+    document.getElementById('category-tabs').innerHTML = Object.keys(catalog).map(cat =>
+      `<button type="button" class="tab-pill ${cat === currentTab ? 'active' : ''}" onclick="switchTab('${cat}')">${cat}</button>`
+    ).join('');
+  }
+
+  function switchTab(cat) {
+    currentTab = cat;
+    renderTabs();
+    renderGrid();
+  }
+
+  async function renderGrid() {
+    const items = catalog[currentTab];
+    const cur = selected[currentTab];
+    const gridEl = document.getElementById('parts-grid');
+
+    gridEl.innerHTML = items.map(item => {
+      const hasImage = Boolean(item.file || item.sheetFile);
+      const box = hasImage
+        ? `<img data-id="${item.id}" data-cat="${currentTab}" alt="${item.name}" style="display:none;"><div class="part-fallback-box" style="background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`
+        : `<div class="part-fallback-box" style="background:${item.color || '#e2e8f0'}">${item.icon || item.text || item.name}</div>`;
+      return `<button type="button" class="part-tile ${cur.id === item.id ? 'selected' : ''}" onclick="pickItem('${item.id}')">${box}<span class="part-tile-caption">${item.name}</span></button>`;
+    }).join('');
+
+    for (const item of items) {
+      const imgEl = gridEl.querySelector(`img[data-id="${item.id}"]`);
+      if (!imgEl) continue;
+
+      let cleanedUrl = '';
+      if (item.sheetFile) {
+        cleanedUrl = await getCroppedHeadDataUrl(item);
+      } else if (item.file) {
+        cleanedUrl = await removeLightBackground(item.file);
+      }
+
+      if (cleanedUrl) {
+        imgEl.src = cleanedUrl;
+        imgEl.style.display = 'block';
+        if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'none';
+      }
+    }
+  }
+
+  function pickItem(id) {
+    const found = catalog[currentTab].find(x => x.id === id);
+    if (found) {
+      selected[currentTab] = found;
+      renderGrid();
+      renderStage();
+    }
+  }
+
+  async function renderStage() {
+    document.getElementById('total-price').textContent = FIXED_PRICE;
+    document.querySelector('.char-head-wrap').style.transform = `translateY(${HEAD_FIT.offsetY}px)`;
+
+    const head = document.getElementById('view-head');
+    head.style.transform = `scale(${HEAD_FIT.headScale})`;
+    const croppedHead = selected.Head.sheetFile ? await getCroppedHeadDataUrl(selected.Head) : '';
+    if (croppedHead) {
+      head.style.background = 'transparent';
+      head.innerHTML = `<img src="${croppedHead}" alt="${selected.Head.name}">`;
+    } else {
+      head.style.background = selected.Head.color || '#ffd500';
+      head.textContent = selected.Head.text || '^_^';
+    }
+
+    const hair = document.getElementById('view-hair');
+    hair.style.top = `${HEAD_FIT.hairTop}px`;
+    hair.style.transform = `translateX(-50%) scale(${HEAD_FIT.hairScale})`;
+    if (selected.Hair.file) {
+      const cleanedHair = await removeLightBackground(selected.Hair.file);
+      if (cleanedHair) {
+        hair.style.display = 'flex';
+        hair.innerHTML = `<img src="${cleanedHair}" alt="${selected.Hair.name}">`;
+      } else {
+        hair.style.display = 'none';
+        hair.innerHTML = '';
+      }
+    } else {
+      hair.style.display = 'none';
+      hair.innerHTML = '';
+    }
+
+    const torso = document.getElementById('view-torso');
+    const cleanedTorso = selected.Torso.file ? await removeLightBackground(selected.Torso.file) : '';
+    torso.innerHTML = cleanedTorso
+      ? `<img src="${cleanedTorso}" alt="${selected.Torso.name}">`
+      : `<div style="width:92px;height:78px;border-radius:10px;background:${selected.Torso.color}"></div>`;
+
+    const legs = document.getElementById('view-legs');
+    const cleanedLegs = selected.Legs.file ? await removeLightBackground(selected.Legs.file) : '';
+    legs.innerHTML = cleanedLegs
+      ? `<img src="${cleanedLegs}" alt="${selected.Legs.name}">`
+      : `<div style="width:76px;height:82px;border-radius:8px;background:${selected.Legs.color}"></div>`;
+  }
+
+  function rotateFigure() {
+    flipped = !flipped;
+    document.getElementById('minifig-stage').style.transform = `scaleX(${flipped ? -1 : 1})`;
+  }
+
+  function saveMinifig() {
+    alert(
+      `บันทึกเรียบร้อย ราคา ${FIXED_PRICE} บาท\n` +
+      `หัว: ${selected.Head.name} | ผม: ${selected.Hair.name} | ลำตัว: ${selected.Torso.name} | ขา: ${selected.Legs.name}`
+    );
+  }
+
+  renderTabs();
+  renderGrid();
+  renderStage();
+</script>
+</body>
+</html>
