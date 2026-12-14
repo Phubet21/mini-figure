@@ -834,4 +834,16 @@
     };
 
     sheet.onerror = () => {
-      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png (ใช้
+      if (statusEl) statusEl.textContent = 'ไม่พบไฟล์ heads_all.png (ใช้หัวเริ่มต้น)';
+    };
+  }
+
+  init();
+  loadLegs();
+  loadTorsos();
+  loadHairs();
+  loadWhiteHeadsFromSheet();
+</script>
+
+</body>
+</html>
