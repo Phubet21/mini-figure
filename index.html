@@ -429,4 +429,47 @@
       <button type="button" class="save-action-btn" id="btn-save">Save</button>
     </div>
 
-    <div class="stage
+    <div class="stage-wrapper">
+      <div class="minifig-character" id="minifig-stage">
+        <div class="char-head-wrap">
+          <div class="char-headwear" id="view-headwear"></div>
+          <div class="char-hair" id="view-hair"></div>
+          <div class="char-head" id="view-head">^_^</div>
+        </div>
+        <div class="char-torso" id="view-torso"></div>
+        <div class="char-legs" id="view-legs"></div>
+      </div>
+    </div>
+
+    <button type="button" class="rotate-pill-btn" id="btn-rotate">↻ Rotate</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var FIXED_PRICE = 159;
+  var CATEGORIES = ['Head', 'Torso', 'Legs', 'Hair', 'Headwear'];
+
+  var catalog = {
+    Head: [
+      { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^' },
+      { id: 'h2', name: 'Cool Sunglasses', color: '#ffd500', text: 'B-)' },
+      { id: 'h3', name: 'Surprised', color: '#ffd500', text: 'O_O' },
+      { id: 'h4', name: 'Happy Wink', color: '#ffd500', text: '^_-' }
+    ],
+    Torso: [
+      { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', files: ['Screenshot 2026-12-14 155853.png', '155853.png'], color: '#2563eb', text: 'TORSO' },
+      { id: 'torso_red', name: 'ลำตัวแดง', files: ['Screenshot 2026-12-14 155905.png', '155905.png'], color: '#dc2626', text: 'TORSO' },
+      { id: 'torso_green', name: 'ลำตัวเขียว', files: ['Screenshot 2026-12-14 155920.png', '155920.png'], color: '#16a34a', text: 'TORSO' }
+    ],
+    Legs: [
+      { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'], color: '#9ca3af', text: 'LEGS' },
+      { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'], color: '#1f2937', text: 'LEGS' },
+      { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', files: ['Screenshot 2026-12-14 155840.png', '155840.png'], color: '#1e3a8a', text: 'LEGS' }
+    ],
+    Hair: [
+      { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' },
+      { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'], icon: 'HAIR' },
+      { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'], icon: 'HAIR' },
+      { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'], icon: 'HAIR' },
+      { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160008.png', '160008.
