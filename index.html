@@ -448,36 +448,109 @@
   var FIXED_PRICE = 159;
   var CATEGORIES = ['Head', 'Torso', 'Legs', 'Hair', 'Headwear'];
 
+  function makeCandidates(folder, filename) {
+    return [folder + '/' + filename, filename];
+  }
+
+  function buildFaceCatalog() {
+    var list = [];
+    var rows = 7;
+    var cols = 8;
+    var index = 1;
+    for (var r = 1; r <= rows; r++) {
+      for (var c = 1; c <= cols; c++) {
+        var num = String(index).padStart(2, '0');
+        var fname = 'face_' + num + '_row' + r + '_col' + c + '_3d.png';
+        list.push({
+          id: 'face_' + index,
+          name: 'Face #' + index,
+          files: makeCandidates('faces', fname),
+          color: '#ffd500',
+          text: '^_^'
+        });
+        index++;
+      }
+    }
+    return list;
+  }
+
+  function buildTorsoCatalog() {
+    var torsoDefs = [
+      { code: 'torso_01_red.png', name: 'ลำตัวแดง', color: '#dc2626' },
+      { code: 'torso_02_blue.png', name: 'ลำตัวน้ำเงิน', color: '#2563eb' },
+      { code: 'torso_03_yellow.png', name: 'ลำตัวเหลือง', color: '#eab308' },
+      { code: 'torso_04_green.png', name: 'ลำตัวเขียว', color: '#16a34a' },
+      { code: 'torso_05_orange.png', name: 'ลำตัวส้ม', color: '#ea580c' },
+      { code: 'torso_06_purple.png', name: 'ลำตัวม่วง', color: '#7e22ce' },
+      { code: 'torso_07_pink.png', name: 'ลำตัวชมพู', color: '#db2777' },
+      { code: 'torso_08_black.png', name: 'ลำตัวดำ', color: '#1f2937' },
+      { code: 'torso_09_white.png', name: 'ลำตัวขาว', color: '#e5e7eb' },
+      { code: 'torso_10_cyan.png', name: 'ลำตัวฟ้า', color: '#0891b2' },
+      { code: 'torso_11_brown.png', name: 'ลำตัวน้ำตาล', color: '#78350f' },
+      { code: 'torso_12_grey.png', name: 'ลำตัวเทา', color: '#6b7280' }
+    ];
+
+    return torsoDefs.map(function (item, idx) {
+      return {
+        id: 'torso_' + (idx + 1),
+        name: item.name,
+        files: makeCandidates('torsos', item.code),
+        color: item.color,
+        text: 'TORSO'
+      };
+    });
+  }
+
+  function buildLegsCatalog() {
+    var legDefs = [
+      { code: 'legs_01_red.png', name: 'ขาแดง', color: '#dc2626' },
+      { code: 'legs_02_blue.png', name: 'ขาน้ำเงิน', color: '#2563eb' },
+      { code: 'legs_03_yellow.png', name: 'ขาเหลือง', color: '#eab308' },
+      { code: 'legs_04_green.png', name: 'ขาเขียว', color: '#16a34a' },
+      { code: 'legs_05_orange.png', name: 'ขาส้ม', color: '#ea580c' },
+      { code: 'legs_06_purple.png', name: 'ขาม่วง', color: '#7e22ce' },
+      { code: 'legs_07_pink.png', name: 'ขาชมพู', color: '#db2777' },
+      { code: 'legs_08_black.png', name: 'ขาดำ', color: '#1f2937' },
+      { code: 'legs_09_white.png', name: 'ขาขาว', color: '#e5e7eb' },
+      { code: 'legs_10_cyan.png', name: 'ขาฟ้า', color: '#0891b2' },
+      { code: 'legs_11_brown.png', name: 'ขาน้ำตาล', color: '#78350f' },
+      { code: 'legs_12_grey.png', name: 'ขาเทา', color: '#6b7280' }
+    ];
+
+    return legDefs.map(function (item, idx) {
+      return {
+        id: 'leg_' + (idx + 1),
+        name: item.name,
+        files: makeCandidates('legs', item.code),
+        color: item.color,
+        text: 'LEGS'
+      };
+    });
+  }
+
+  function buildHairCatalog() {
+    var list = [
+      { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' }
+    ];
+    for (var i = 1; i <= 46; i++) {
+      var num = String(i).padStart(2, '0');
+      var setName = i <= 24 ? 'set1' : 'set2';
+      var fname = 'hair_only_' + num + '_' + setName + '.png';
+      list.push({
+        id: 'hair_' + i,
+        name: 'Hair #' + i + ' (' + setName + ')',
+        files: makeCandidates('hair', fname),
+        icon: 'HAIR'
+      });
+    }
+    return list;
+  }
+
   var catalog = {
-    Head: [
-      { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^' },
-      { id: 'h2', name: 'Cool Sunglasses', color: '#ffd500', text: 'B-)' },
-      { id: 'h3', name: 'Surprised', color: '#ffd500', text: 'O_O' },
-      { id: 'h4', name: 'Happy Wink', color: '#ffd500', text: '^_-' }
-    ],
-    Torso: [
-      { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', files: ['Screenshot 2026-12-14 155853.png', '155853.png'], color: '#2563eb', text: 'TORSO' },
-      { id: 'torso_red', name: 'ลำตัวแดง', files: ['Screenshot 2026-12-14 155905.png', '155905.png'], color: '#dc2626', text: 'TORSO' },
-      { id: 'torso_green', name: 'ลำตัวเขียว', files: ['Screenshot 2026-12-14 155920.png', '155920.png'], color: '#16a34a', text: 'TORSO' }
-    ],
-    Legs: [
-      { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'], color: '#9ca3af', text: 'LEGS' },
-      { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'], color: '#1f2937', text: 'LEGS' },
-      { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', files: ['Screenshot 2026-12-14 155840.png', '155840.png'], color: '#1e3a8a', text: 'LEGS' }
-    ],
-    Hair: [
-      { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' },
-      { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'], icon: 'HAIR' },
-      { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'], icon: 'HAIR' },
-      { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'], icon: 'HAIR' },
-      { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160008.png', '160008.png'], icon: 'HAIR' },
-      { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160011.png', '160011.png'], icon: 'HAIR' },
-      { id: 'hair_6', name: 'ผมขาวปัดข้าง', files: ['Screenshot 2026-12-14 160015.png', '160015.png'], icon: 'HAIR' },
-      { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', files: ['Screenshot 2026-12-14 160038.png', '160038.png'], icon: 'HAIR' },
-      { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', files: ['Screenshot 2026-12-14 160041.png', '160041.png'], icon: 'HAIR' },
-      { id: 'hair_9', name: 'ผมดำหน้าม้า', files: ['Screenshot 2026-12-14 160046.png', '160046.png'], icon: 'HAIR' },
-      { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', files: ['Screenshot 2026-12-14 160051.png', '160051.png'], icon: 'HAIR' }
-    ],
+    Head: buildFaceCatalog(),
+    Torso: buildTorsoCatalog(),
+    Legs: buildLegsCatalog(),
+    Hair: buildHairCatalog(),
     Headwear: [
       { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
       { id: 'hw1', name: 'Red Cap', color: '#d01012' },
@@ -722,7 +795,7 @@
 
   function loadCategoryImages(catKey) {
     var list = catalog[catKey] || [];
-    var shouldRemoveWhiteBg = catKey === 'Hair' || catKey === 'Torso' || catKey === 'Legs';
+    var shouldRemoveWhiteBg = false;
     for (var i = 0; i < list.length; i++) {
       (function (item) {
         if (!item.files || !item.files.length) return;
@@ -737,77 +810,12 @@
     }
   }
 
-  function loadHeadsSheet() {
-    var statusEl = document.getElementById('sheet-status');
-    var sheet = new Image();
-    sheet.onload = function () {
-      try {
-        var rows = 7, cols = 8;
-        var startX = sheet.naturalWidth * 0.045;
-        var startY = sheet.naturalHeight * 0.085;
-        var gridW = sheet.naturalWidth * 0.91;
-        var gridH = sheet.naturalHeight * 0.83;
-        var cellW = gridW / cols;
-        var cellH = gridH / rows;
-        var loaded = [];
-
-        for (var r = 0; r < rows; r++) {
-          for (var c = 0; c < cols; c++) {
-            var canvas = document.createElement('canvas');
-            var cropX = startX + c * cellW;
-            var cropY = startY + r * cellH;
-            canvas.width = Math.ceil(cellW);
-            canvas.height = Math.ceil(cellH);
-            var ctx = canvas.getContext('2d');
-
-            ctx.drawImage(
-              sheet,
-              cropX, cropY, cellW, cellH,
-              0, 0, canvas.width, canvas.height
-            );
-
-            var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            var d = imgData.data;
-            for (var i = 0; i < d.length; i += 4) {
-              var rVal = d[i], gVal = d[i + 1], bVal = d[i + 2];
-              var maxC = Math.max(rVal, gVal, bVal);
-              var minC = Math.min(rVal, gVal, bVal);
-              var sat = maxC - minC;
-              var lum = (rVal + gVal + bVal) / 3;
-              var isSkin = sat > 12 && lum > 105;
-              var isInkOrDetail = lum < 145;
-              if (!isSkin && !isInkOrDetail) {
-                d[i + 3] = 0;
-              }
-            }
-            ctx.putImageData(imgData, 0, 0);
-
-            loaded.push({
-              id: 'wh_' + r + '_' + c,
-              name: 'Head #' + (r * cols + c + 1),
-              img: canvas.toDataURL('image/png')
-            });
-          }
-        }
-
-        if (loaded.length > 0) {
-          catalog.Head = loaded;
-          selected.Head = loaded[0];
-          if (currentTab === 'Head') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = 'หัว ' + loaded.length + ' แบบพร้อมใช้';
-        }
-      } catch (e) {
-        if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
-      }
-    };
-    sheet.onerror = function () {
-      if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
-    };
-    sheet.src = 'heads_all.png';
-  }
-
   function startApp() {
+    var statusEl = document.getElementById('sheet-status');
+    if (statusEl) {
+      statusEl.textContent = 'Head 56 · Torso 12 · Legs 12 · Hair 46';
+    }
+
     var btnRotate = document.getElementById('btn-rotate');
     if (btnRotate) {
       btnRotate.onclick = function () {
@@ -832,10 +840,10 @@
     renderTabs();
     renderGrid();
     updatePreview();
+    loadCategoryImages('Head');
     loadCategoryImages('Torso');
     loadCategoryImages('Legs');
     loadCategoryImages('Hair');
-    loadHeadsSheet();
   }
 
   if (document.readyState === 'loading') {
