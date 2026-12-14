@@ -25,7 +25,7 @@
 
     /* Preview Canvas */
     .preview-area {
-      position: relative; height: 330px; background-color: #f9f9f9;
+      position: relative; height: 350px; background-color: #f9f9f9;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
     .minifig-stage {
@@ -61,19 +61,27 @@
     .part-head img {
       width: 100%; height: 100%; object-fit: contain; display: block;
     }
-    .part-torso-row { display: flex; align-items: center; position: relative; z-index: 1; }
+    .part-torso-row { display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; margin-top: 2px; }
     .part-torso {
-      width: 56px; height: 60px; border-radius: 6px 6px 2px 2px; margin-top: 2px;
+      width: 106px; height: 66px; border-radius: 6px 6px 2px 2px;
       display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px;
+      overflow: hidden;
+    }
+    .part-torso img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .part-acc {
       width: 28px; height: 28px; border-radius: 50%; background: #e0e0e0;
       display: flex; align-items: center; justify-content: center; font-size: 16px;
-      margin: 0 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+      margin: 0 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.15);
     }
     .part-legs {
-      width: 52px; height: 56px; border-radius: 0 0 4px 4px; margin-top: 2px;
-      border-top: 3px solid rgba(0,0,0,0.15);
+      width: 66px; height: 64px; border-radius: 0 0 4px 4px; margin-top: -4px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; position: relative; z-index: 0;
+    }
+    .part-legs img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
     }
     .rotate-btn {
       position: absolute; bottom: 16px; right: 16px; background: #fff;
@@ -106,7 +114,7 @@
     .part-card:hover { border-color: #bbb; }
     .part-card.selected { border-color: #006db7; background-color: #f0f7fc; }
     .part-swatch {
-      width: 48px; height: 48px; border-radius: 8px; margin: 0 auto 8px;
+      width: 52px; height: 48px; border-radius: 8px; margin: 0 auto 8px;
       display: flex; align-items: center; justify-content: center; font-size: 20px; overflow: hidden;
     }
     .part-swatch img {
@@ -134,6 +142,10 @@
       grid-template-columns: repeat(5, 1fr);
       max-height: none;
     }
+    #torso-picker, #legs-picker {
+      grid-template-columns: repeat(4, 1fr);
+      max-height: none;
+    }
     .picker-btn {
       border: 1px solid #ddd; border-radius: 8px; padding: 4px;
       background: #fff; cursor: pointer; transition: 0.15s;
@@ -143,7 +155,7 @@
     .picker-btn:hover { border-color: #006db7; }
     .picker-btn.active { border: 2px solid #006db7; background: #f0f7fc; }
     .picker-btn img {
-      width: 42px; height: 42px; object-fit: contain; display: block; margin: auto;
+      width: 44px; height: 42px; object-fit: contain; display: block; margin: auto;
     }
     .picker-label {
       font-size: 10px; color: #444; margin-top: 2px; line-height: 1.1; text-align: center;
@@ -183,13 +195,31 @@
   <!-- Parts Grid -->
   <div class="parts-grid" id="parts-grid"></div>
 
-  <!-- 3. ทรงผม (9 แบบ) -->
+  <!-- 1. ลำตัว -->
   <div class="picker-section">
     <div class="picker-header">
-      <span>3. ทรงผม (9 แบบ)</span>
+      <span>1. ลำตัว</span>
+      <span class="picker-status" id="torso-status">กำลังเตรียมลำตัว...</span>
+    </div>
+    <div class="picker-grid" id="torso-picker"></div>
+  </div>
+
+  <!-- 3. ทรงผม -->
+  <div class="picker-section">
+    <div class="picker-header">
+      <span>3. ทรงผม</span>
       <span class="picker-status" id="hair-status">กำลังเตรียมทรงผม...</span>
     </div>
     <div class="picker-grid" id="hair-picker"></div>
+  </div>
+
+  <!-- 4. ส่วนขา -->
+  <div class="picker-section">
+    <div class="picker-header">
+      <span>4. ส่วนขา</span>
+      <span class="picker-status" id="legs-status">กำลังเตรียมส่วนขา...</span>
+    </div>
+    <div class="picker-grid" id="legs-picker"></div>
   </div>
 
   <!-- 2. หัว (56 แบบจาก heads_all.png) -->
@@ -207,7 +237,21 @@
     { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^', price: 0.19 }
   ];
 
-  // รายการทรงผมทั้ง 9 แบบ (อิงจากไฟล์ภาพที่คุณส่งมา)
+  // รายการส่วนขา (อิงจากไฟล์ภาพที่คุณส่งมา)
+  const legsSources = [
+    { id: 'legs_gray', name: 'ขาสีเทาอ่อน', src: 'Screenshot 2026-12-14 155821.png', price: 0.42 },
+    { id: 'legs_black', name: 'ขาสีดำ', src: 'Screenshot 2026-12-14 155826.png', price: 0.42 },
+    { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', src: 'Screenshot 2026-12-14 155840.png', price: 0.44 }
+  ];
+
+  // รายการส่วนลำตัว (อิงจากไฟล์ภาพที่คุณส่งมา)
+  const torsoSources = [
+    { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', src: 'Screenshot 2026-12-14 155853.png', price: 0.63 },
+    { id: 'torso_red', name: 'ลำตัวแดง', src: 'Screenshot 2026-12-14 155905.png', price: 0.63 },
+    { id: 'torso_green', name: 'ลำตัวเขียว', src: 'Screenshot 2026-12-14 155920.png', price: 0.63 }
+  ];
+
+  // รายการทรงผม (อิงจากไฟล์ภาพที่คุณส่งมา)
   const hairSources = [
     { id: 'hair_none', name: 'ไม่ใส่ผม', src: '', price: 0.00 },
     { id: 'hair_1', name: 'ผมดำปัดข้าง', src: 'Screenshot 2026-12-14 160000.png', price: 0.35 },
@@ -340,6 +384,20 @@
         btn.classList.toggle('active', btn.dataset.itemId === selected.Hair.id);
       });
     }
+
+    const torsoPicker = document.getElementById('torso-picker');
+    if (torsoPicker) {
+      torsoPicker.querySelectorAll('.picker-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.itemId === selected.Torso.id);
+      });
+    }
+
+    const legsPicker = document.getElementById('legs-picker');
+    if (legsPicker) {
+      legsPicker.querySelectorAll('.picker-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.itemId === selected.Legs.id);
+      });
+    }
   }
 
   function updatePreview() {
@@ -368,10 +426,28 @@
     }
 
     const torsoEl = document.getElementById('view-torso');
-    torsoEl.style.backgroundColor = selected.Torso.color;
-    torsoEl.textContent = selected.Torso.text;
+    if (selected.Torso && selected.Torso.img) {
+      torsoEl.style.backgroundColor = 'transparent';
+      torsoEl.style.width = '106px';
+      torsoEl.innerHTML = `<img src="${selected.Torso.img}" alt="${selected.Torso.name}">`;
+    } else {
+      torsoEl.style.backgroundColor = selected.Torso.color;
+      torsoEl.style.width = '56px';
+      torsoEl.textContent = selected.Torso.text || '';
+    }
 
-    document.getElementById('view-legs').style.backgroundColor = selected.Legs.color;
+    const legsEl = document.getElementById('view-legs');
+    if (legsEl) {
+      if (selected.Legs && selected.Legs.img) {
+        legsEl.style.backgroundColor = 'transparent';
+        legsEl.style.width = '66px';
+        legsEl.innerHTML = `<img src="${selected.Legs.img}" alt="${selected.Legs.name}">`;
+      } else {
+        legsEl.style.backgroundColor = selected.Legs.color;
+        legsEl.style.width = '54px';
+        legsEl.innerHTML = '';
+      }
+    }
 
     const acc1El = document.getElementById('view-acc1');
     acc1El.textContent = selected['Accessory 1'].icon;
@@ -477,6 +553,90 @@
     syncQuickPickerActive();
   }
 
+  function renderTorsoButtons(torsos) {
+    const picker = document.getElementById('torso-picker');
+    if (!picker) return;
+    picker.innerHTML = '';
+
+    torsos.forEach(torsoItem => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = torsoItem.id;
+      btn.title = torsoItem.name;
+
+      if (torsoItem.img) {
+        const thumb = document.createElement('img');
+        thumb.src = torsoItem.img;
+        thumb.alt = torsoItem.name;
+        btn.appendChild(thumb);
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#fff;background:${torsoItem.color};margin:auto;`;
+        box.textContent = torsoItem.text || '';
+        btn.appendChild(box);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'picker-label';
+      label.textContent = torsoItem.name;
+      btn.appendChild(label);
+
+      btn.onclick = () => {
+        selected.Torso = torsoItem;
+        syncQuickPickerActive();
+        if (currentTab === 'Torso') renderGrid();
+        updatePreview();
+      };
+
+      picker.appendChild(btn);
+    });
+
+    syncQuickPickerActive();
+  }
+
+  function renderLegsButtons(legsList) {
+    const picker = document.getElementById('legs-picker');
+    if (!picker) return;
+    picker.innerHTML = '';
+
+    legsList.forEach(legsItem => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'picker-btn';
+      btn.dataset.itemId = legsItem.id;
+      btn.title = legsItem.name;
+
+      if (legsItem.img) {
+        const thumb = document.createElement('img');
+        thumb.src = legsItem.img;
+        thumb.alt = legsItem.name;
+        btn.appendChild(thumb);
+      } else {
+        const box = document.createElement('div');
+        box.style.cssText = `width:42px;height:42px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:bold;color:#fff;background:${legsItem.color};margin:auto;`;
+        box.textContent = legsItem.text || '';
+        btn.appendChild(box);
+      }
+
+      const label = document.createElement('span');
+      label.className = 'picker-label';
+      label.textContent = legsItem.name;
+      btn.appendChild(label);
+
+      btn.onclick = () => {
+        selected.Legs = legsItem;
+        syncQuickPickerActive();
+        if (currentTab === 'Legs') renderGrid();
+        updatePreview();
+      };
+
+      picker.appendChild(btn);
+    });
+
+    syncQuickPickerActive();
+  }
+
   function removeLightBackgroundToTransparent(img) {
     const canvas = document.createElement('canvas');
     canvas.width = img.naturalWidth || 120;
@@ -488,13 +648,112 @@
     const d = imgData.data;
     for (let i = 0; i < d.length; i += 4) {
       const r = d[i], g = d[i + 1], b = d[i + 2];
-      // ตัดพื้นหลังสีขาวหรือเทาอ่อนรอบตัวทรงผมออก โดยไม่ลบผมสีขาว/เทาที่มีรายละเอียดขอบชัดเจน
       if (r > 235 && g > 235 && b > 235) {
         d[i + 3] = 0;
       }
     }
     ctx.putImageData(imgData, 0, 0);
     return canvas.toDataURL('image/png');
+  }
+
+  function loadLegs() {
+    const statusEl = document.getElementById('legs-status');
+    const defaultLegs = [...catalog.Legs];
+    renderLegsButtons(defaultLegs);
+
+    let loadedCount = 0;
+    const customLegs = [];
+
+    legsSources.forEach(entry => {
+      const img = new Image();
+      img.src = entry.src;
+
+      img.onload = () => {
+        try {
+          const cleanImg = removeLightBackgroundToTransparent(img);
+          customLegs.push({
+            id: entry.id,
+            name: entry.name,
+            color: 'transparent',
+            img: cleanImg,
+            price: entry.price
+          });
+        } catch (e) {
+          customLegs.push({
+            id: entry.id,
+            name: entry.name,
+            color: 'transparent',
+            img: entry.src,
+            price: entry.price
+          });
+        }
+
+        loadedCount++;
+        catalog.Legs = [...customLegs, ...defaultLegs];
+        renderLegsButtons(catalog.Legs);
+        if (currentTab === 'Legs') renderGrid();
+        if (statusEl) {
+          statusEl.textContent = `โหลดขาแล้ว ${loadedCount}/${legsSources.length} แบบ`;
+        }
+      };
+
+      img.onerror = () => {
+        loadedCount++;
+        if (statusEl) {
+          statusEl.textContent = `โหลดขาแล้ว ${loadedCount}/${legsSources.length} แบบ`;
+        }
+      };
+    });
+  }
+
+  function loadTorsos() {
+    const statusEl = document.getElementById('torso-status');
+    const itemsWithImg = [...catalog.Torso];
+    renderTorsoButtons(itemsWithImg);
+
+    let loadedCount = 0;
+    const customTorsos = [];
+
+    torsoSources.forEach(entry => {
+      const img = new Image();
+      img.src = entry.src;
+
+      img.onload = () => {
+        try {
+          const cleanImg = removeLightBackgroundToTransparent(img);
+          customTorsos.push({
+            id: entry.id,
+            name: entry.name,
+            color: 'transparent',
+            img: cleanImg,
+            price: entry.price
+          });
+        } catch (e) {
+          customTorsos.push({
+            id: entry.id,
+            name: entry.name,
+            color: 'transparent',
+            img: entry.src,
+            price: entry.price
+          });
+        }
+
+        loadedCount++;
+        catalog.Torso = [...customTorsos, ...itemsWithImg];
+        renderTorsoButtons(catalog.Torso);
+        if (currentTab === 'Torso') renderGrid();
+        if (statusEl) {
+          statusEl.textContent = `โหลดลำตัวแล้ว ${loadedCount}/${torsoSources.length} แบบ`;
+        }
+      };
+
+      img.onerror = () => {
+        loadedCount++;
+        if (statusEl) {
+          statusEl.textContent = `โหลดลำตัวแล้ว ${loadedCount}/${torsoSources.length} แบบ`;
+        }
+      };
+    });
   }
 
   function loadHairs() {
@@ -632,9 +891,13 @@
   }
 
   init();
+  loadLegs();
+  loadTorsos();
   loadHairs();
   loadWhiteHeadsFromSheet();
 </script>
 
 </body>
 </html>
+```[cite: 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+เมื่อนำไปวางแล้วเปิดดูบนหน้าเว็บจริง หากขยับตำแหน่งต่อระหว่างลำตัวกับขาขึ้น-ลงเล็กน้อย สามารถปรับค่า `margin-top` ของ `.part-legs` (เช่น จาก `-4px` เป็น `-2px` หรือ `-6px`) ได้เลยครับ อยากให้ปรับตำแหน่งส่วนไหนหรือเพิ่มชิ้นส่วนอื่นต่อไหมครับ?
