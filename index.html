@@ -51,6 +51,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       flex-shrink: 0;
+      min-height: 58px;
     }
 
     .tabs-bar::-webkit-scrollbar {
@@ -226,7 +227,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      z-index: 3;
+      z-index: 4;
     }
 
     .char-headwear {
@@ -235,23 +236,24 @@
       display: none;
       align-items: center;
       justify-content: center;
-      margin-bottom: -24px;
-      z-index: 5;
+      margin-bottom: -22px;
+      z-index: 6;
       pointer-events: none;
     }
 
     .char-hair {
       position: absolute;
-      top: -12px;
+      top: -14px;
       left: 50%;
       transform: translateX(-50%);
-      width: 112px;
-      height: 76px;
+      width: 108px;
+      height: 68px;
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 4;
+      z-index: 5;
       pointer-events: none;
+      background: transparent;
     }
 
     .char-hair img {
@@ -259,11 +261,12 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      background: transparent;
     }
 
     .char-head {
-      width: 78px;
-      height: 72px;
+      width: 82px;
+      height: 76px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -271,8 +274,9 @@
       font-weight: 800;
       font-size: 20px;
       position: relative;
-      z-index: 2;
+      z-index: 3;
       overflow: hidden;
+      background: transparent;
     }
 
     .char-head img {
@@ -280,18 +284,20 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      background: transparent;
     }
 
     .char-torso {
-      width: 194px;
-      height: 116px;
-      margin-top: -18px;
+      width: 190px;
+      height: 114px;
+      margin-top: -10px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       z-index: 2;
       overflow: hidden;
+      background: transparent;
     }
 
     .char-torso img {
@@ -299,18 +305,20 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      background: transparent;
     }
 
     .char-legs {
-      width: 122px;
-      height: 114px;
-      margin-top: -14px;
+      width: 118px;
+      height: 110px;
+      margin-top: -12px;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       z-index: 1;
       overflow: hidden;
+      background: transparent;
     }
 
     .char-legs img {
@@ -318,6 +326,7 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      background: transparent;
     }
 
     .rotate-pill-btn {
@@ -370,26 +379,26 @@
       }
 
       .char-head {
-        width: 66px;
-        height: 60px;
+        width: 68px;
+        height: 62px;
       }
 
       .char-hair {
-        width: 94px;
-        height: 64px;
-        top: -10px;
+        width: 90px;
+        height: 56px;
+        top: -11px;
       }
 
       .char-torso {
-        width: 162px;
-        height: 98px;
-        margin-top: -15px;
+        width: 158px;
+        height: 96px;
+        margin-top: -8px;
       }
 
       .char-legs {
-        width: 102px;
-        height: 96px;
-        margin-top: -12px;
+        width: 98px;
+        height: 92px;
+        margin-top: -10px;
       }
 
       .rotate-pill-btn {
@@ -403,7 +412,6 @@
 <body>
 
 <div class="builder-modal">
-  <!-- Left Panel -->
   <div class="left-panel">
     <div class="tabs-bar" id="category-tabs"></div>
     <div class="catalog-scroll">
@@ -415,11 +423,10 @@
     </div>
   </div>
 
-  <!-- Right Panel -->
   <div class="right-panel">
     <div class="right-header">
       <div class="total-badge">รวม: <span id="total-price">159</span></div>
-      <button type="button" class="save-action-btn" onclick="saveMinifigure()">Save</button>
+      <button type="button" class="save-action-btn" id="btn-save">Save</button>
     </div>
 
     <div class="stage-wrapper">
@@ -434,58 +441,45 @@
       </div>
     </div>
 
-    <button type="button" class="rotate-pill-btn" onclick="rotateFigure()">↻ Rotate</button>
+    <button type="button" class="rotate-pill-btn" id="btn-rotate">↻ Rotate</button>
   </div>
 </div>
 
 <script>
 (function () {
   var FIXED_PRICE = 159;
-
-  var fallbackHeads = [
-    { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^' },
-    { id: 'h2', name: 'Cool Sunglasses', color: '#ffd500', text: 'B-)' },
-    { id: 'h3', name: 'Surprised', color: '#ffd500', text: 'O_O' },
-    { id: 'h4', name: 'Happy Wink', color: '#ffd500', text: '^_-' }
-  ];
-
-  var legsSources = [
-    { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'], color: '#9ca3af' },
-    { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'], color: '#1f2937' },
-    { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', files: ['Screenshot 2026-12-14 155840.png', '155840.png'], color: '#1e3a8a' }
-  ];
-
-  var torsoSources = [
-    { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', files: ['Screenshot 2026-12-14 155853.png', '155853.png'], color: '#2563eb' },
-    { id: 'torso_red', name: 'ลำตัวแดง', files: ['Screenshot 2026-12-14 155905.png', '155905.png'], color: '#dc2626' },
-    { id: 'torso_green', name: 'ลำตัวเขียว', files: ['Screenshot 2026-12-14 155920.png', '155920.png'], color: '#16a34a' }
-  ];
-
-  var hairSources = [
-    { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' },
-    { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'] },
-    { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'] },
-    { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'] },
-    { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160008.png', '160008.png'] },
-    { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160011.png', '160011.png'] },
-    { id: 'hair_6', name: 'ผมขาวปัดข้าง', files: ['Screenshot 2026-12-14 160015.png', '160015.png'] },
-    { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', files: ['Screenshot 2026-12-14 160038.png', '160038.png'] },
-    { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', files: ['Screenshot 2026-12-14 160041.png', '160041.png'] },
-    { id: 'hair_9', name: 'ผมดำหน้าม้า', files: ['Screenshot 2026-12-14 160046.png', '160046.png'] },
-    { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', files: ['Screenshot 2026-12-14 160051.png', '160051.png'] }
-  ];
+  var CATEGORIES = ['Head', 'Torso', 'Legs', 'Hair', 'Headwear'];
 
   var catalog = {
-    Head: fallbackHeads.slice(),
-    Torso: torsoSources.map(function (t) {
-      return { id: t.id, name: t.name, rawFiles: t.files, color: t.color, text: 'TORSO' };
-    }),
-    Legs: legsSources.map(function (l) {
-      return { id: l.id, name: l.name, rawFiles: l.files, color: l.color, text: 'LEGS' };
-    }),
-    Hair: hairSources.map(function (h) {
-      return { id: h.id, name: h.name, rawFiles: h.files, icon: h.icon || 'HAIR' };
-    }),
+    Head: [
+      { id: 'h1', name: 'Classic Smile', color: '#ffd500', text: '^_^' },
+      { id: 'h2', name: 'Cool Sunglasses', color: '#ffd500', text: 'B-)' },
+      { id: 'h3', name: 'Surprised', color: '#ffd500', text: 'O_O' },
+      { id: 'h4', name: 'Happy Wink', color: '#ffd500', text: '^_-' }
+    ],
+    Torso: [
+      { id: 'torso_blue', name: 'ลำตัวน้ำเงิน', files: ['Screenshot 2026-12-14 155853.png', '155853.png'], color: '#2563eb', text: 'TORSO' },
+      { id: 'torso_red', name: 'ลำตัวแดง', files: ['Screenshot 2026-12-14 155905.png', '155905.png'], color: '#dc2626', text: 'TORSO' },
+      { id: 'torso_green', name: 'ลำตัวเขียว', files: ['Screenshot 2026-12-14 155920.png', '155920.png'], color: '#16a34a', text: 'TORSO' }
+    ],
+    Legs: [
+      { id: 'legs_gray', name: 'ขาสีเทาอ่อน', files: ['Screenshot 2026-12-14 155821.png', '155821.png'], color: '#9ca3af', text: 'LEGS' },
+      { id: 'legs_black', name: 'ขาสีดำ', files: ['Screenshot 2026-12-14 155826.png', '155826.png'], color: '#1f2937', text: 'LEGS' },
+      { id: 'legs_navy', name: 'ขาสีน้ำเงินเข้ม', files: ['Screenshot 2026-12-14 155840.png', '155840.png'], color: '#1e3a8a', text: 'LEGS' }
+    ],
+    Hair: [
+      { id: 'hair_none', name: 'ไม่ใส่ผม', files: [], icon: '✕' },
+      { id: 'hair_1', name: 'ผมดำปัดข้าง', files: ['Screenshot 2026-12-14 160000.png', '160000.png'], icon: 'HAIR' },
+      { id: 'hair_2', name: 'ผมน้ำตาลเข้มหน้าม้า', files: ['Screenshot 2026-12-14 160003.png', '160003.png'], icon: 'HAIR' },
+      { id: 'hair_3', name: 'ผมบลอนด์ปัดข้าง', files: ['Screenshot 2026-12-14 160006.png', '160006.png'], icon: 'HAIR' },
+      { id: 'hair_4', name: 'ผมแดงน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160008.png', '160008.png'], icon: 'HAIR' },
+      { id: 'hair_5', name: 'ผมน้ำตาลปัดข้าง', files: ['Screenshot 2026-12-14 160011.png', '160011.png'], icon: 'HAIR' },
+      { id: 'hair_6', name: 'ผมขาวปัดข้าง', files: ['Screenshot 2026-12-14 160015.png', '160015.png'], icon: 'HAIR' },
+      { id: 'hair_7', name: 'ผมเทาฟูยุ่ง', files: ['Screenshot 2026-12-14 160038.png', '160038.png'], icon: 'HAIR' },
+      { id: 'hair_8', name: 'ผมน้ำตาลฟูยุ่ง', files: ['Screenshot 2026-12-14 160041.png', '160041.png'], icon: 'HAIR' },
+      { id: 'hair_9', name: 'ผมดำหน้าม้า', files: ['Screenshot 2026-12-14 160046.png', '160046.png'], icon: 'HAIR' },
+      { id: 'hair_10', name: 'ผมน้ำตาลยาวโค้ง', files: ['Screenshot 2026-12-14 160051.png', '160051.png'], icon: 'HAIR' }
+    ],
     Headwear: [
       { id: 'hw0', name: 'None', color: 'transparent', icon: '✕' },
       { id: 'hw1', name: 'Red Cap', color: '#d01012' },
@@ -505,70 +499,154 @@
   var currentTab = 'Head';
   var rotation = 0;
 
+  function removeOuterBackgroundSmart(img, tolerance) {
+    if (typeof tolerance !== 'number') tolerance = 32;
+    try {
+      var w = img.naturalWidth || 0;
+      var h = img.naturalHeight || 0;
+      if (!w || !h) return img.currentSrc || img.src;
+
+      var canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      var imgData = ctx.getImageData(0, 0, w, h);
+      var d = imgData.data;
+
+      var corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+      var bgR = 255, bgG = 255, bgB = 255, maxSum = -1;
+      for (var i = 0; i < corners.length; i++) {
+        var idx = corners[i];
+        var r = d[idx], g = d[idx + 1], b = d[idx + 2];
+        if (r + g + b > maxSum) {
+          maxSum = r + g + b;
+          bgR = r; bgG = g; bgB = b;
+        }
+      }
+
+      if (bgR < 195 || bgG < 195 || bgB < 195) {
+        return canvas.toDataURL('image/png');
+      }
+
+      var visited = new Uint8Array(w * h);
+      var queue = new Int32Array(w * h);
+      var head = 0, tail = 0;
+
+      function isBgPixel(pxIdx) {
+        var o = pxIdx * 4;
+        var pr = d[o], pg = d[o + 1], pb = d[o + 2];
+        var diff = Math.abs(pr - bgR) + Math.abs(pg - bgG) + Math.abs(pb - bgB);
+        return diff <= tolerance * 3 && pr > 195 && pg > 195 && pb > 195;
+      }
+
+      function pushIfBg(x, y) {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        var pIdx = y * w + x;
+        if (visited[pIdx]) return;
+        visited[pIdx] = 1;
+        if (isBgPixel(pIdx)) queue[tail++] = pIdx;
+      }
+
+      for (var x = 0; x < w; x++) {
+        pushIfBg(x, 0);
+        pushIfBg(x, h - 1);
+      }
+      for (var y = 0; y < h; y++) {
+        pushIfBg(0, y);
+        pushIfBg(w - 1, y);
+      }
+
+      while (head < tail) {
+        var curr = queue[head++];
+        d[curr * 4 + 3] = 0;
+        var cx = curr % w;
+        var cy = (curr - cx) / w;
+        pushIfBg(cx + 1, cy);
+        pushIfBg(cx - 1, cy);
+        pushIfBg(cx, cy + 1);
+        pushIfBg(cx, cy - 1);
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      return canvas.toDataURL('image/png');
+    } catch (e) {
+      return img.currentSrc || img.src;
+    }
+  }
+
   function renderTabs() {
     var tabsEl = document.getElementById('category-tabs');
     if (!tabsEl) return;
-    var cats = Object.keys(catalog);
-    var html = '';
-    for (var i = 0; i < cats.length; i++) {
-      var cat = cats[i];
-      var activeClass = cat === currentTab ? ' active' : '';
-      html += '<button type="button" class="tab-pill' + activeClass + '" data-cat="' + cat + '">' + cat + '</button>';
-    }
-    tabsEl.innerHTML = html;
+    tabsEl.innerHTML = '';
 
-    var btns = tabsEl.querySelectorAll('.tab-pill');
-    for (var j = 0; j < btns.length; j++) {
-      btns[j].addEventListener('click', function () {
-        currentTab = this.getAttribute('data-cat');
-        renderTabs();
-        renderGrid();
-      });
+    for (var i = 0; i < CATEGORIES.length; i++) {
+      (function (cat) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab-pill' + (cat === currentTab ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = function () {
+          currentTab = cat;
+          renderTabs();
+          renderGrid();
+        };
+        tabsEl.appendChild(btn);
+      })(CATEGORIES[i]);
     }
   }
 
   function renderGrid() {
     var gridEl = document.getElementById('parts-grid');
     if (!gridEl) return;
+    gridEl.innerHTML = '';
+
     var items = catalog[currentTab] || [];
     var currentItem = selected[currentTab];
-    var html = '';
 
     for (var i = 0; i < items.length; i++) {
-      var item = items[i];
-      var isSel = currentItem && currentItem.id === item.id;
-      var visualHtml = '';
+      (function (item) {
+        var isSel = currentItem && currentItem.id === item.id;
+        var tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'part-tile' + (isSel ? ' selected' : '');
+        tile.title = item.name;
 
-      if (item.img) {
-        visualHtml = '<img src="' + item.img + '" alt="' + item.name + '">';
-      } else if (item.icon) {
-        visualHtml = '<div class="part-fallback-box" style="background:#e2e8f0;color:#334155;">' + item.icon + '</div>';
-      } else {
-        visualHtml = '<div class="part-fallback-box" style="background:' + (item.color || '#ffd500') + ';color:#fff;">' + (item.text || '') + '</div>';
-      }
-
-      html += '<button type="button" class="part-tile' + (isSel ? ' selected' : '') + '" data-id="' + item.id + '" title="' + item.name + '">' +
-        visualHtml +
-        '<span class="part-tile-caption">' + item.name + '</span>' +
-        '</button>';
-    }
-
-    gridEl.innerHTML = html;
-
-    var tiles = gridEl.querySelectorAll('.part-tile');
-    for (var k = 0; k < tiles.length; k++) {
-      tiles[k].addEventListener('click', function () {
-        var id = this.getAttribute('data-id');
-        var list = catalog[currentTab] || [];
-        for (var m = 0; m < list.length; m++) {
-          if (list[m].id === id) {
-            selected[currentTab] = list[m];
-            renderGrid();
-            updatePreview();
-            break;
-          }
+        if (item.img) {
+          var imgEl = document.createElement('img');
+          imgEl.src = item.img;
+          imgEl.alt = item.name;
+          tile.appendChild(imgEl);
+        } else if (item.icon) {
+          var iconBox = document.createElement('div');
+          iconBox.className = 'part-fallback-box';
+          iconBox.style.background = '#e2e8f0';
+          iconBox.style.color = '#334155';
+          iconBox.textContent = item.icon;
+          tile.appendChild(iconBox);
+        } else {
+          var colorBox = document.createElement('div');
+          colorBox.className = 'part-fallback-box';
+          colorBox.style.background = item.color || '#ffd500';
+          colorBox.style.color = '#ffffff';
+          colorBox.textContent = item.text || '';
+          tile.appendChild(colorBox);
         }
-      });
+
+        var cap = document.createElement('span');
+        cap.className = 'part-tile-caption';
+        cap.textContent = item.name;
+        tile.appendChild(cap);
+
+        tile.onclick = function () {
+          selected[currentTab] = item;
+          renderGrid();
+          updatePreview();
+        };
+
+        gridEl.appendChild(tile);
+      })(items[i]);
     }
   }
 
@@ -584,164 +662,3 @@
       } else {
         headEl.style.background = selected.Head.color || '#ffd500';
         headEl.textContent = selected.Head.text || '^_^';
-      }
-    }
-
-    var hairEl = document.getElementById('view-hair');
-    if (hairEl) {
-      if (selected.Hair && selected.Hair.img) {
-        hairEl.style.display = 'flex';
-        hairEl.innerHTML = '<img src="' + selected.Hair.img + '" alt="' + selected.Hair.name + '">';
-      } else {
-        hairEl.style.display = 'none';
-        hairEl.innerHTML = '';
-      }
-    }
-
-    var headwearEl = document.getElementById('view-headwear');
-    if (headwearEl) {
-      if (selected.Headwear && selected.Headwear.id !== 'hw0' && selected.Headwear.color) {
-        headwearEl.style.display = 'flex';
-        headwearEl.innerHTML = '<div style="width:66px;height:28px;border-radius:14px 14px 4px 4px;background:' + selected.Headwear.color + ';"></div>';
-      } else {
-        headwearEl.style.display = 'none';
-        headwearEl.innerHTML = '';
-      }
-    }
-
-    var torsoEl = document.getElementById('view-torso');
-    if (torsoEl && selected.Torso) {
-      if (selected.Torso.img) {
-        torsoEl.innerHTML = '<img src="' + selected.Torso.img + '" alt="' + selected.Torso.name + '">';
-      } else {
-        torsoEl.innerHTML = '<div style="width:92px;height:78px;border-radius:10px;background:' + (selected.Torso.color || '#2563eb') + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' + selected.Torso.name + '</div>';
-      }
-    }
-
-    var legsEl = document.getElementById('view-legs');
-    if (legsEl && selected.Legs) {
-      if (selected.Legs.img) {
-        legsEl.innerHTML = '<img src="' + selected.Legs.img + '" alt="' + selected.Legs.name + '">';
-      } else {
-        legsEl.innerHTML = '<div style="width:76px;height:82px;border-radius:8px;background:' + (selected.Legs.color || '#4a5568') + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">' + selected.Legs.name + '</div>';
-      }
-    }
-  }
-
-  window.rotateFigure = function () {
-    rotation = rotation === 0 ? 180 : 0;
-    var stage = document.getElementById('minifig-stage');
-    if (stage) stage.style.transform = 'scaleX(' + (rotation === 180 ? -1 : 1) + ')';
-  };
-
-  window.saveMinifigure = function () {
-    var lines = [];
-    var keys = Object.keys(selected);
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      if (selected[k]) {
-        lines.push('- ' + k + ': ' + selected[k].name);
-      }
-    }
-    alert('บันทึกตัวละครสำเร็จ!\n\n' + lines.join('\n') + '\n\nราคา: ตัวละ ' + FIXED_PRICE);
-  };
-
-  function tryLoadPartImg(files, onDone) {
-    if (!files || !files.length) return;
-    var idx = 0;
-    function step() {
-      if (idx >= files.length) return;
-      var url = encodeURI(files[idx++]);
-      var img = new Image();
-      img.onload = function () {
-        onDone(url);
-      };
-      img.onerror = step;
-      img.src = url;
-    }
-    step();
-  }
-
-  function loadCategoryImages(catKey) {
-    var list = catalog[catKey] || [];
-    for (var i = 0; i < list.length; i++) {
-      (function (item) {
-        if (!item.rawFiles || !item.rawFiles.length) return;
-        tryLoadPartImg(item.rawFiles, function (validUrl) {
-          item.img = validUrl;
-          if (currentTab === catKey) renderGrid();
-          if (selected[catKey] && selected[catKey].id === item.id) {
-            updatePreview();
-          }
-        });
-      })(list[i]);
-    }
-  }
-
-  function loadHeadsSheet() {
-    var statusEl = document.getElementById('sheet-status');
-    var sheet = new Image();
-    sheet.onload = function () {
-      try {
-        var rows = 7;
-        var cols = 8;
-        var startX = sheet.naturalWidth * 0.045;
-        var startY = sheet.naturalHeight * 0.085;
-        var gridW = sheet.naturalWidth * 0.91;
-        var gridH = sheet.naturalHeight * 0.83;
-        var cellW = gridW / cols;
-        var cellH = gridH / rows;
-        var loaded = [];
-
-        for (var r = 0; r < rows; r++) {
-          for (var c = 0; c < cols; c++) {
-            var canvas = document.createElement('canvas');
-            var padX = cellW * 0.06;
-            var padY = cellH * 0.03;
-            var cropX = startX + c * cellW + padX;
-            var cropY = startY + r * cellH + padY;
-            var cropW = Math.max(1, cellW - padX * 2);
-            var cropH = Math.max(1, cellH - padY * 2);
-
-            canvas.width = Math.ceil(cropW);
-            canvas.height = Math.ceil(cropH);
-            var ctx = canvas.getContext('2d');
-            ctx.drawImage(sheet, cropX, cropY, cropW, cropH, 0, 0, canvas.width, canvas.height);
-
-            loaded.push({
-              id: 'wh_' + r + '_' + c,
-              name: 'Head #' + (r * cols + c + 1),
-              img: canvas.toDataURL('image/png')
-            });
-          }
-        }
-
-        if (loaded.length > 0) {
-          catalog.Head = loaded;
-          selected.Head = loaded[0];
-          if (currentTab === 'Head') renderGrid();
-          updatePreview();
-          if (statusEl) statusEl.textContent = 'หัว ' + loaded.length + ' แบบพร้อมใช้';
-        }
-      } catch (e) {
-        if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
-      }
-    };
-    sheet.onerror = function () {
-      if (statusEl) statusEl.textContent = 'พร้อมใช้งาน';
-    };
-    sheet.src = 'heads_all.png';
-  }
-
-  renderTabs();
-  renderGrid();
-  updatePreview();
-  loadCategoryImages('Torso');
-  loadCategoryImages('Legs');
-  loadCategoryImages('Hair');
-  loadHeadsSheet();
-})();
-</script>
-
-</body>
-</html>
